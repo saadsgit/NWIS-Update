@@ -30,7 +30,7 @@ const leaderById = Object.fromEntries(leaders.map((l) => [l.id, l]));
         {
           leaders.map((l) => (
             <li>
-              <a href={`#${l.id}`} class="group lift flex h-full flex-col items-center rounded-card border border-line bg-white p-5 pb-6 text-center no-underline" data-message-link={l.id}>
+              <a href={`#${l.id}`} class="group lift flex h-full flex-col items-center rounded-card border border-line bg-white p-5 pb-6 text-center no-underline" data-message-link={l.id} data-tilt="7">
                 <div class="portrait mb-5 aspect-[194/223] w-full max-w-[11rem]">
                   <Image src={l.photo} alt={`Portrait of ${l.name}`} widths={[194]} sizes="11rem" class="size-full object-cover object-top" />
                 </div>

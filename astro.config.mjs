@@ -29,5 +29,10 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // The Three.js globe chunk (~560 KB, ~140 KB gzipped) loads only on the
+      // home page, after the first paint, so it is allowed to exceed 500 KB.
+      chunkSizeWarningLimit: 650,
+    },
   },
 });

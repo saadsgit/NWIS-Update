@@ -47,7 +47,7 @@ const countFor = (y: string) => galleryAlbums.filter((a) => a.year === y).length
         {
           galleryAlbums.map((a) => (
             <li data-filter-item={a.year}>
-              <a href={site.legacyGalleryAlbum(a.id)} target="_blank" rel="noopener" class="group lift relative block overflow-hidden rounded-card border border-line bg-white no-underline">
+              <a href={site.legacyGalleryAlbum(a.id)} target="_blank" rel="noopener" class="group lift relative block overflow-hidden rounded-card border border-line bg-white no-underline" data-tilt="5">
                 <div class="aspect-[14/9] overflow-hidden bg-blue-50">
                   <Image src={a.cover} alt="" widths={[360, 560]} sizes="(min-width: 1024px) 19rem, (min-width: 768px) 30vw, 46vw" class="zoom-img size-full object-cover" />
                 </div>

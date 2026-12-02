@@ -282,6 +282,7 @@ function globes(): () => void {
       duration: 40,
       ease: 'none',
       repeat: -1,
+      paused: document.documentElement.classList.contains('motion-paused'),
       onUpdate: () => {
         meridians.forEach((m, i) => {
           const angle = ((i * 180) / meridians.length + state.turn) * (Math.PI / 180);
@@ -295,14 +296,20 @@ function globes(): () => void {
       },
     });
 
-    // Pause while the globe is off screen.
-    ScrollTrigger.create({
+    // Pause while the globe is off screen, or while "Pause motion" is on.
+    const paused = () => document.documentElement.classList.contains('motion-paused');
+    const trigger = ScrollTrigger.create({
       trigger: svg,
       start: 'top bottom',
       end: 'bottom top',
-      onToggle: (self) => (self.isActive ? spin.play() : spin.pause()),
+      onToggle: (self) => (self.isActive && !paused() ? spin.play() : spin.pause()),
     });
-    stoppers.push(() => spin.kill());
+    const onMotion = () => (trigger.isActive && !paused() ? spin.play() : spin.pause());
+    document.addEventListener('nwis:motion', onMotion);
+    stoppers.push(() => {
+      document.removeEventListener('nwis:motion', onMotion);
+      spin.kill();
+    });
   }
 
   return () => stoppers.forEach((fn) => fn());

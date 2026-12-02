@@ -65,7 +65,7 @@ const highlights = [
         {
           leaders.map((l) => (
             <li>
-              <a href={url(`/leadership/#${l.id}`)} class="group lift flex h-full flex-col items-center rounded-card border border-line bg-white p-5 pb-6 text-center no-underline">
+              <a href={url(`/leadership/#${l.id}`)} class="group lift flex h-full flex-col items-center rounded-card border border-line bg-white p-5 pb-6 text-center no-underline" data-tilt="7">
                 <div class="portrait mb-5 aspect-[194/223] w-full max-w-[11rem]">
                   <Image src={l.photo} alt={`Portrait of ${l.name}`} widths={[194]} sizes="11rem" class="size-full object-cover object-top" />
                 </div>
@@ -171,7 +171,7 @@ const highlights = [
   <!-- Careers -->
   <section class="section-sm" id="careers">
     <div class="shell">
-      <div class="spotlight on-blue relative isolate grid gap-8 overflow-hidden rounded-[2rem] bg-blue-700 px-6 py-12 sm:px-12 lg:grid-cols-[1.3fr_1fr] lg:items-center lg:px-16" data-spotlight data-reveal="scale">
+      <div class="spotlight grain on-blue relative isolate grid gap-8 overflow-hidden rounded-[2rem] bg-blue-700 px-6 py-12 sm:px-12 lg:grid-cols-[1.3fr_1fr] lg:items-center lg:px-16" data-spotlight data-reveal="scale">
         <div class="pointer-events-none absolute -right-28 -bottom-48 -z-10 w-[34rem] text-white/20" aria-hidden="true">
           <GlobeLines />
         </div>

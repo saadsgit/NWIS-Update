@@ -5,6 +5,7 @@
 // set up per page (boot) and torn down before the next swap.
 import { initMotion } from './motion';
 import { initOnce, initPage } from './ui';
+import { initGlobes } from './globe';
 
 declare global {
   interface Window {
@@ -12,8 +13,10 @@ declare global {
   }
 }
 
-// Classes on <html> that must survive navigation (the router replaces root attributes).
-const PERSISTENT_CLASSES = ['js', 'motion-failed'];
+// Classes and custom properties on <html> that must survive navigation
+// (the router replaces the root element's attributes on every swap).
+const PERSISTENT_CLASSES = ['js', 'motion-failed', 'motion-paused'];
+const PERSISTENT_PROPERTIES = ['--vt-x', '--vt-y', '--vt-r'];
 
 let teardown: Array<() => void> = [];
 let firstLoad = true;
@@ -41,6 +44,12 @@ function boot() {
     document.documentElement.classList.add('motion-failed');
   }
 
+  try {
+    teardown.push(initGlobes());
+  } catch (error) {
+    console.error('[nwis] globe setup failed', error);
+  }
+
   firstLoad = false;
 }
 
@@ -64,8 +73,13 @@ document.addEventListener('astro:before-swap', (event) => {
   }
   teardown = [];
 
+  const current = document.documentElement;
   const next = event.newDocument.documentElement;
   for (const name of PERSISTENT_CLASSES) {
-    if (document.documentElement.classList.contains(name)) next.classList.add(name);
+    if (current.classList.contains(name)) next.classList.add(name);
+  }
+  for (const property of PERSISTENT_PROPERTIES) {
+    const value = current.style.getPropertyValue(property);
+    if (value) next.style.setProperty(property, value);
   }
 });
