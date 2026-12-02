@@ -16,8 +16,8 @@ import { site, stats } from '@/data/site';
 import { programmes } from '@/data/programmes';
 import { news } from '@/data/news';
 import { galleryAlbums } from '@/data/gallery';
+import { globeCaption } from '@/data/globe';
 import heroMain from '@/assets/photos/reading-together.jpg';
-import heroSmall from '@/assets/photos/lab-microscope.jpg';
 import welcomePhoto from '@/assets/photos/classroom-smile.jpg';
 
 const years = new Date().getFullYear() - site.founded;
@@ -48,12 +48,8 @@ const latestAlbums = galleryAlbums.slice(0, 5);
 
 <BaseLayout>
   <!-- ================= Hero ================= -->
-  <section class="on-blue relative isolate overflow-hidden bg-blue-700" data-hero>
-    <div
-      class="absolute inset-0 -z-20 bg-[radial-gradient(64rem_40rem_at_85%_20%,var(--color-blue-500),transparent_62%),radial-gradient(50rem_34rem_at_0%_110%,var(--color-blue-900),transparent_70%)]"
-      aria-hidden="true"
-    >
-    </div>
+  <section class="on-blue grain relative isolate overflow-hidden bg-blue-700" data-hero>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
     <div class="shell grid min-h-[min(50rem,calc(100svh-12rem))] items-center gap-12 pt-12 pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-12">
       <div class="relative z-10">
@@ -78,35 +74,29 @@ const latestAlbums = galleryAlbums.slice(0, 5);
         </div>
       </div>
 
-      <!-- Visual: turning globe, two photos, two floating cards -->
-      <div class="relative mx-auto w-full max-w-[34rem] lg:max-w-none" aria-hidden="false">
-        <div class="pointer-events-none absolute top-[42%] left-[58%] -z-10 w-[135%] -translate-x-1/2 -translate-y-1/2 text-white/30" aria-hidden="true" data-parallax="8">
-          <GlobeLines spin orbit strokeWidth={1} />
-        </div>
-
-        <div class="relative ml-auto w-[78%] max-w-[27rem]" data-parallax="10">
-          <div class="orbit aspect-[4/5] shadow-[0_50px_90px_-30px_rgb(5_10_61/0.75)]" data-hero-media>
-            <Image
-              src={heroMain}
-              alt="An NWIS high school student reading with a younger pupil"
-              widths={[480, 760, 1040]}
-              sizes="(min-width: 1024px) 27rem, 70vw"
-              loading="eager"
-              fetchpriority="high"
-              style="object-position: 62% center"
-            />
+      <!-- Visual: 3D globe (Three.js) with the campus beacon, plus floating cards -->
+      <div class="relative mx-auto w-full max-w-[36rem] lg:max-w-[40rem]">
+        <div
+          class="globe-stage relative aspect-square w-full"
+          data-globe3d
+          role="img"
+          aria-label="A globe showing our campus in Al Khobar, with arcs to the countries where our graduates go on to study"
+        >
+          <div class="globe-fallback pointer-events-none absolute inset-[11%] text-white/35" aria-hidden="true">
+            <GlobeLines orbit strokeWidth={1} />
+          </div>
+          <div class="absolute inset-0" data-globe-canvas aria-hidden="true"></div>
+          <div class="pointer-events-none absolute top-0 left-0 z-10" data-globe-label aria-hidden="true">
+            <span class="flex -translate-x-1/2 -translate-y-[calc(100%+0.9rem)] items-center gap-2 rounded-full bg-white py-1.5 pr-3.5 pl-2 text-[0.8125rem] font-bold whitespace-nowrap text-blue-900 shadow-soft-lg">
+              <span class="size-2.5 animate-pulse-dot rounded-full bg-sun"></span>
+              Al Khobar · our campus
+            </span>
           </div>
         </div>
 
-        <div class="absolute bottom-[-6%] left-0 w-[46%] max-w-[15rem]" data-parallax="-12">
-          <div class="media aspect-[4/3] border-[5px] border-white/90 shadow-soft-lg" data-hero-media>
-            <Image src={heroSmall} alt="Students using microscopes in the science lab" widths={[320, 560]} sizes="15rem" loading="eager" style="object-position: 30% center" />
-          </div>
-        </div>
-
-        <div class="absolute top-[8%] -left-2 max-w-[15.5rem] animate-float sm:left-0" data-hero-float>
-          <div class="flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-4 text-ink shadow-soft-lg">
-            <span class="grid size-11 flex-none place-items-center rounded-xl bg-blue-700 text-white"><Icon name="trophy" size={22} /></span>
+        <div class="absolute top-[4%] left-[-4%] hidden max-w-[15.5rem] animate-float sm:block" data-hero-float>
+          <div class="flex items-center gap-3 rounded-2xl bg-white/95 p-3 pr-4 text-ink shadow-soft-lg backdrop-blur sm:p-3.5">
+            <span class="grid size-10 flex-none place-items-center rounded-xl bg-blue-700 text-white sm:size-11"><Icon name="trophy" size={22} /></span>
             <span class="text-[0.8125rem] leading-snug text-muted">
               <strong class="block text-[0.9375rem] text-blue-900">Top in the World</strong>
               Cambridge IGCSE English, Oct/Nov 2026
@@ -114,12 +104,31 @@ const latestAlbums = galleryAlbums.slice(0, 5);
           </div>
         </div>
 
-        <div class="absolute right-[-2%] bottom-[14%] animate-float [animation-delay:-3.5s]" data-hero-float>
-          <div class="flex gap-5 rounded-2xl border border-white/15 bg-blue-950/85 px-5 py-4 text-white shadow-soft-lg backdrop-blur">
-            <span><strong class="block font-display text-2xl leading-none font-bold tabular-nums">2,725</strong><span class="text-xs text-white/70">Students</span></span>
-            <span class="border-l border-white/15 pl-5"><strong class="block font-display text-2xl leading-none font-bold tabular-nums">202</strong><span class="text-xs text-white/70">Teachers</span></span>
+        <div class="absolute right-[-2%] bottom-[9%] hidden animate-float [animation-delay:-3.5s] sm:block" data-hero-float>
+          <div class="flex gap-5 rounded-2xl border border-white/15 bg-blue-950/80 px-4 py-3 text-white shadow-soft-lg backdrop-blur sm:px-5 sm:py-4">
+            <span><strong class="block font-display text-xl leading-none font-bold tabular-nums sm:text-2xl">2,725</strong><span class="text-xs text-white/70">Students</span></span>
+            <span class="border-l border-white/15 pl-5"><strong class="block font-display text-xl leading-none font-bold tabular-nums sm:text-2xl">202</strong><span class="text-xs text-white/70">Teachers</span></span>
           </div>
         </div>
+
+        <div class="absolute bottom-[3%] left-[2%] hidden w-[28%] max-w-[11rem] animate-float [animation-delay:-1.5s] sm:block" data-hero-float>
+          <div class="aspect-square overflow-hidden rounded-full border-[5px] border-white/90 bg-blue-100 shadow-soft-lg">
+            <Image
+              src={heroMain}
+              alt="An NWIS high school student reading with a younger pupil"
+              widths={[240, 400]}
+              sizes="11rem"
+              loading="eager"
+              class="size-full object-cover"
+              style="object-position: 60% center"
+            />
+          </div>
+        </div>
+
+        <p class="mt-3 flex items-center justify-center gap-2 text-center text-[0.8125rem] text-white/70" data-hero-fade>
+          <Icon name="graduation-cap" size={16} class="flex-none text-sky-300" />
+          {globeCaption}
+        </p>
       </div>
     </div>
 
@@ -189,7 +198,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
           {
             programmes.map((p) => (
               <li>
-                <a href={url(`/programmes/${p.slug}/`)} class="group lift flex h-full flex-col overflow-hidden rounded-card border border-line bg-white no-underline shadow-soft-sm">
+                <a href={url(`/programmes/${p.slug}/`)} class="group lift flex h-full flex-col overflow-hidden rounded-card border border-line bg-white no-underline shadow-soft-sm" data-tilt="5">
                   <div class="relative aspect-[4/3] overflow-hidden bg-blue-100" style={`view-transition-name: programme-${p.slug}`}>
                     <Image src={p.card} alt="" widths={[400, 560].filter((w) => w <= p.card.width)} sizes="(min-width: 1024px) 19rem, (min-width: 640px) 45vw, 92vw" class="zoom-img size-full object-cover" />
                     <span class="tag absolute bottom-4 left-4 bg-white/95 shadow-soft-sm">{p.stage}</span>
@@ -211,7 +220,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
   </section>
 
   <!-- ================= Numbers ================= -->
-  <section class="on-blue relative isolate overflow-hidden bg-blue-900 py-[clamp(3.5rem,2.5rem+4vw,6rem)]">
+  <section class="on-blue grain relative isolate overflow-hidden bg-blue-900 py-[clamp(3.5rem,2.5rem+4vw,6rem)]">
     <div class="pointer-events-none absolute -top-32 -left-40 -z-10 w-[40rem] text-sky-400/20" aria-hidden="true" data-parallax="10">
       <GlobeLines />
     </div>
@@ -246,7 +255,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
         <SectionHeading eyebrow="Latest news" title="Celebrating our *students*">
           <a slot="action" href={url('/news/')} class="link-arrow"><span class="link">All news</span> <Icon name="arrow-right" /></a>
         </SectionHeading>
-        <a href={url(`/news/#${featured.id}`)} class="group lift block overflow-hidden rounded-[1.75rem] border border-line bg-white no-underline shadow-soft-sm" data-reveal>
+        <a href={url(`/news/#${featured.id}`)} class="group lift block overflow-hidden rounded-[1.75rem] border border-line bg-white no-underline shadow-soft-sm" data-reveal data-tilt="3">
           <div class="grid sm:grid-cols-[1fr_1.1fr]">
             <div class="relative aspect-[16/10] overflow-hidden bg-blue-100 sm:aspect-auto">
               <Image src={featured.image} alt={featured.imageAlt} widths={[400, 640, 960]} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 45vw, 92vw" class="zoom-img absolute inset-0 size-full object-cover" />
@@ -330,6 +339,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
                 target="_blank"
                 rel="noopener"
                 class:list={['group relative block h-full min-h-40 overflow-hidden rounded-2xl text-white no-underline', i === 0 && 'min-h-64']}
+                data-tilt={i === 0 ? '3' : '5'}
               >
                 <Image src={a.cover} alt="" widths={[400, 560]} sizes="(min-width: 768px) 25vw, 50vw" class="zoom-img absolute inset-0 size-full object-cover" />
                 <span class="absolute inset-0 bg-[linear-gradient(0deg,rgb(5_10_61/0.8),transparent_60%)] transition-opacity duration-500 group-hover:opacity-90" />

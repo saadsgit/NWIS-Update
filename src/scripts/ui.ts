@@ -28,7 +28,130 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 export function initOnce() {
   routeProgress();
   spotlight();
+  tilt();
+  transitionOrigin();
+  motionToggle();
   lightbox();
+}
+
+/** Cards turn towards the pointer (mouse only, and only when motion is allowed). */
+function tilt() {
+  const selector = '[data-tilt], a.card, .card-hover';
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let active: HTMLElement | null = null;
+  let frame = 0;
+  let x = 0;
+  let y = 0;
+
+  const release = () => {
+    if (!active) return;
+    active.classList.remove('is-tilting');
+    active.style.removeProperty('--rx');
+    active.style.removeProperty('--ry');
+    active = null;
+  };
+
+  const update = () => {
+    frame = 0;
+    if (!active) return;
+    const rect = active.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (x - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (y - rect.top) / rect.height));
+    const max = Number(active.dataset.tilt) || 6;
+    active.style.setProperty('--ry', `${((px - 0.5) * 2 * max).toFixed(2)}deg`);
+    active.style.setProperty('--rx', `${((0.5 - py) * 2 * max).toFixed(2)}deg`);
+    active.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+    active.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+  };
+
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType !== 'mouse' || !finePointer.matches || prefersReducedMotion() || motionPaused()) {
+        release();
+        return;
+      }
+      const el = (event.target as Element | null)?.closest?.<HTMLElement>(selector) ?? null;
+      if (el !== active) {
+        release();
+        active = el;
+        active?.classList.add('is-tilting');
+      }
+      if (!active) return;
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+  document.addEventListener('pointerout', (event) => {
+    if (active && !active.contains(event.relatedTarget as Node | null)) release();
+  });
+  document.addEventListener('astro:before-swap', release);
+}
+
+/**
+ * The circular page transition opens from the link that was clicked
+ * (or from the centre for back/forward). Sets --vt-x/--vt-y/--vt-r on <html>.
+ */
+function transitionOrigin() {
+  let clickX = 0;
+  let clickY = 0;
+  let clickTime = 0;
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail === 0) return; // keyboard activation has no pointer position
+      clickX = event.clientX;
+      clickY = event.clientY;
+      clickTime = performance.now();
+    },
+    { capture: true },
+  );
+
+  document.addEventListener('astro:before-preparation', (event) => {
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+    const source = event.sourceElement;
+    if (source && performance.now() - clickTime < 1000) {
+      x = clickX;
+      y = clickY;
+    } else if (source instanceof Element) {
+      const rect = source.getBoundingClientRect();
+      if (rect.width && rect.bottom > 0 && rect.top < window.innerHeight) {
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      }
+    }
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const root = document.documentElement.style;
+    root.setProperty('--vt-x', `${Math.round(x)}px`);
+    root.setProperty('--vt-y', `${Math.round(y)}px`);
+    root.setProperty('--vt-r', `${Math.ceil(radius)}px`);
+  });
+}
+
+const motionPaused = () => document.documentElement.classList.contains('motion-paused');
+
+/**
+ * The "Pause motion" button in the top bar stops the globe, marquee, drifting
+ * light, floating cards and pulsing dots on every page. Its label ("Pause
+ * motion" / "Play motion") follows html.motion-paused in CSS, so it needs no
+ * aria-pressed (a toggle's label must not change with its state).
+ */
+function motionToggle() {
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-motion-toggle]');
+    if (!button) return;
+    const paused = !motionPaused();
+    document.documentElement.classList.toggle('motion-paused', paused);
+    try {
+      localStorage.setItem('nwis-motion', paused ? 'paused' : 'on');
+    } catch {
+      /* storage blocked: the choice still applies until the page is closed */
+    }
+    document.dispatchEvent(new CustomEvent('nwis:motion'));
+  });
 }
 
 /** Thin progress bar at the top while a page loads (shown after 150 ms). */

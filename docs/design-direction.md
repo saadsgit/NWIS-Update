@@ -111,7 +111,9 @@ Three self-hosted families (no Google Fonts requests), about 120 KB in total for
 
 ## 6. Graphic language
 
-- **Globe lines.** Thin (1 to 1.5 px) meridians and parallels taken from the emblem, drawn as large SVGs on blue sections at 12 to 30% opacity. They draw in once and, on the home hero only, turn slowly.
+- **Globe lines.** Thin (1 to 1.5 px) meridians and parallels taken from the emblem, drawn as large SVGs on blue sections at 12 to 30% opacity. They draw in once.
+- **The 3D globe** (home hero only). The emblem's globe brought to life: a dotted Earth in NWIS Blue with Saudi Arabia picked out in Crest Yellow, as on the emblem's map, a beacon on the Al Khobar campus, and arcs to the countries where graduates go on to study. See section 7b.
+- **Grain and light.** Blue surfaces carry a fine grain (16% overlay) and two or three soft light fields that drift slowly behind heroes, so large areas of colour have depth instead of reading as flat fills.
 - **Journey line.** A dotted line that connects steps: the four-stage pathway on Home, the six admission steps, the months on the Calendar. It fills as the visitor scrolls.
 - **Photography.** Real NWIS photos only. Crop to faces and hands-on moments. The only overlays are Navy-to-transparent gradients that keep text legible.
 - **Icons.** Lucide, 2 px stroke for UI, 1.5 px for large decorative icons. Inlined at build time.
@@ -129,8 +131,8 @@ Motion explains hierarchy and state. If an animation doesn't help the visitor un
 | `ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | `power3.inOut` | Page transitions, panels |
 | `instant` | 120 ms | | Button press |
 | `fast` | 200 ms | | Colour and border hovers |
-| `base` | 350 ms | | Menus, tabs, accordions, page transitions |
-| `slow` | 700 ms | | Scroll reveals, image zoom |
+| `base` | 350 ms | | Menus, tabs, accordions |
+| `slow` | 700 ms | | Scroll reveals, image zoom, page transitions |
 | `slower` | 1000 to 1200 ms | | Hero headline lines, image clip reveals |
 | Stagger | 70 ms per item, capped at 500 ms total | | Grids and lists |
 | Reveal distance | 28 px, or 110% of line height for masked lines | | |
@@ -153,16 +155,34 @@ Motion explains hierarchy and state. If an animation doesn't help the visitor un
    - Blue cards show a soft spotlight that follows the pointer.
    - Portraits go from duotone to full colour (400 ms).
    - Every hover effect has a matching `:focus-visible` style.
-10. **Page transitions.** Astro view transitions (`<ClientRouter />`). The old page fades out and rises 12 px (200 ms, ease-in). The new page fades in from 20 px below (400 ms, house ease). The header and footer stay still. A programme photo morphs from its card into the programme page's hero. A 3 px progress bar appears at the top if loading takes longer than 150 ms.
+10. **Page transitions.** Astro view transitions (`<ClientRouter />`). The new page opens as a circle from the point that was clicked (700 ms, ease-in-out), while the old page sinks back to 94% and dims over Midnight. Back and forward navigation opens from the centre. The header stays still. A programme photo morphs from its card into the programme page's hero. A 3 px progress bar appears at the top if loading takes longer than 150 ms.
 11. **Mobile menu.** Slides in from the right (400 ms), and its links follow with a 40 ms stagger.
 12. **Filters and search.** When a filter or the staff search changes the results, the remaining cards glide to their new positions (GSAP Flip, 600 ms) and newly shown cards fade and scale in. The calendar's month grid slides 24 px in the direction of travel.
+13. **3D tilt.** Cards turn towards the mouse pointer by up to 6° (programme cards 5°, portraits 7°, wide cards 3°), with a soft highlight that follows the pointer. Icon badges sit 28 px in front of the card so they move with depth. Mouse only; nothing tilts on touch screens.
+
+### 7b. The 3D globe
+
+The home hero's centrepiece, built with Three.js.
+
+| Element | Rule |
+| --- | --- |
+| Earth | About 10,600 dots on a Fibonacci sphere (half that on phones), from Natural Earth land data. Land is pale sky blue; Saudi Arabia is Crest Yellow. The sphere is shaded from Navy to NWIS Blue with a Globe Blue rim |
+| Campus | A white beacon on Al Khobar with two Crest Yellow pulse rings, and a pinned "Al Khobar · our campus" label that hides when the campus turns away |
+| Arcs | Seven arcs to Canada, the UK, Malaysia, Australia, Egypt, Jordan and Pakistan (the countries the site names as places graduates study). Each grows from Al Khobar in 1.5 s, flashes its destination, then its tail follows; one starts every 0.85 s |
+| Intro | Dots spread out from Al Khobar across the world in 2.6 s while the globe settles from 88% to full size |
+| Movement | The globe sways ±29° around the campus over 48 s, leans up to 11° towards the pointer, turns a little as the page scrolls, can be dragged, and drifts back to Al Khobar 2 s after a drag |
+| Performance | Three.js loads only on the home page, after the browser is idle (about 140 KB gzipped). Rendering stops when the globe is off screen or the tab is hidden; pixel ratio is capped at 2 |
+| Fallbacks | Without WebGL or JavaScript, or with Save-Data on, the static SVG globe stays. With reduced motion, the globe is a still frame with every arc drawn |
+| Control | A "Pause motion" button in the top bar of every page stops the globe, the marquee, the drifting light, the floating cards and the pulsing dots, and the choice is remembered. WCAG 2.2.2 requires a way to pause motion that lasts more than 5 s, on every page that has it. The button needs JavaScript, so without JavaScript these loops don't start |
+
+**Why Three.js rather than Remotion.** Remotion renders videos from React code. A video can't be dragged or follow the pointer, it would add a React runtime and a multi-megabyte file, and Remotion's free licence doesn't cover for-profit organisations with more than three employees. Three.js is MIT-licensed and renders live in the browser.
 
 ### Reduced motion
 
 When `prefers-reduced-motion: reduce` is set:
 
 - All content is visible immediately. Nothing fades, rises or scrubs.
-- No parallax, marquee, globe rotation or counters (final numbers are shown).
+- No parallax, marquee, drifting light, 3D tilt or counters (final numbers are shown). The 3D globe is a still frame.
 - Page transitions become an instant swap (built into Astro's router).
 - Hover colour changes stay; hover movement is removed.
 
@@ -180,13 +200,14 @@ Wireframes read top to bottom. `[B]` is a full-bleed NWIS Blue band, `[M]` is Mi
 ### Home
 
 ```
-[B] HERO ─ nearly full viewport height
-    (Cognia accredited) British curriculum · KG to A Level   ╭── globe lines (turning) ──╮
-    Inspiring minds for a                                    │ [award card]  ┌────────┐  │
-    brighter future  (serif italic, Sky light)               │               │ photo  │  │
-    lead paragraph                                           │  ┌──────┐     │        │  │
-    [Apply for 2026–2027 →]  [Book a visit]                  │  │photo │  [2,725 · 202]  │
-                                                             ╰──┴──────┴─────┴────────┴──╯
+[B] HERO ─ nearly full viewport height, grain + drifting light
+    (Cognia accredited) British curriculum · KG to A Level   [award card]
+    Inspiring minds for a                                     ╭─ 3D globe ───────────╮
+    brighter future  (serif italic, Sky light)                │  ● Al Khobar label   │
+    lead paragraph                                            │  arcs to graduates'  │
+    [Apply for 2026–2027 →]  [Book a visit]                   │  countries           │
+                                                         (photo)  ╰──── [2,725 · 202] ╯
+                                                     caption: where graduates go on to study
     MARQUEE: Cambridge Pathway · Cognia accredited · 50+ nationalities · …
     Accreditation logos: Cognia, Cambridge, Pearson Edexcel, MOE licence
     WELCOME: large scrubbed statement + "Discover our story" link + photo with orbit corner
@@ -273,7 +294,7 @@ About, Leadership, Graduate Profile, Accolades, Programmes (overview and four st
 ## 9. Navigation
 
 ```
-Utility bar (Midnight): ● Admissions open 2026–2027 → Apply   │  Calendar · Staff directory · Student LMS · 013 814 4801
+Utility bar (Midnight): ● Admissions open 2026–2027 → Apply   │  Calendar · Staff directory · Student LMS · 013 814 4801 · (❚❚ Pause motion)
 Header (white):         [logo]   About ▾  Academics ▾  Admissions ▾  School Life ▾  News & Events ▾  Contact   [Book a visit] [Apply now]
 ```
 
@@ -299,6 +320,7 @@ Header (white):         [logo]   About ▾  Academics ▾  Admissions ▾  Schoo
 | Framework | Astro 7, static output (the existing stack, hosting and redirects keep working) |
 | Styling | Tailwind CSS 4 through `@tailwindcss/vite`, with the design tokens in `@theme` |
 | Animation | GSAP 3 with ScrollTrigger and SplitText (all GSAP plugins are free to use) |
+| 3D | Three.js for the home hero globe, loaded on demand |
 | Page transitions | Astro view transitions (`<ClientRouter />`) |
 | Fonts | Fontsource packages, self-hosted |
 | Icons | Lucide and Simple Icons, inlined at build time |

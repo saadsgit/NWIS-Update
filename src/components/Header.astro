@@ -29,27 +29,40 @@ const utilityLinks = [
         <Icon name="arrow-right" size={14} class="transition-transform duration-300 ease-out group-hover:translate-x-0.5" />
       </a>
     </p>
-    <ul class="hidden items-center gap-6 md:flex">
-      {
-        utilityLinks.map((l) => (
-          <li>
-            <a
-              href={l.href}
-              class="inline-flex items-center gap-1.5 text-white/75 no-underline transition-colors hover:text-white"
-              target={l.external ? '_blank' : undefined}
-              rel={l.external ? 'noopener' : undefined}
-            >
-              <Icon name={l.icon} size={15} /> {l.label}
-            </a>
-          </li>
-        ))
-      }
-      <li>
-        <a href={site.phoneHref} class="inline-flex items-center gap-1.5 font-semibold text-white no-underline hover:text-sky-200">
-          <Icon name="phone" size={15} /> {site.phone}
-        </a>
-      </li>
-    </ul>
+    <div class="flex items-center gap-6">
+      <ul class="hidden items-center gap-6 md:flex">
+        {
+          utilityLinks.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                class="inline-flex items-center gap-1.5 text-white/75 no-underline transition-colors hover:text-white"
+                target={l.external ? '_blank' : undefined}
+                rel={l.external ? 'noopener' : undefined}
+              >
+                <Icon name={l.icon} size={15} /> {l.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={site.phoneHref} class="inline-flex items-center gap-1.5 font-semibold text-white no-underline hover:text-sky-200">
+            <Icon name="phone" size={15} /> {site.phone}
+          </a>
+        </li>
+      </ul>
+      <!-- Stops every looping animation on the site (WCAG 2.2.2). Shown only with JavaScript and when motion is allowed. -->
+      <button
+        type="button"
+        class="-my-1 inline-flex size-8 flex-none items-center justify-center gap-1.5 rounded-full border border-white/20 text-white/80 transition-colors hover:border-white/45 hover:text-white xl:w-auto xl:px-3"
+        data-motion-toggle
+      >
+        <Icon name="pause" size={14} class="when-motion-on" />
+        <Icon name="play" size={14} class="when-motion-paused" />
+        <span class="when-motion-on sr-only xl:not-sr-only">Pause motion</span>
+        <span class="when-motion-paused sr-only xl:not-sr-only">Play motion</span>
+      </button>
+    </div>
   </div>
 </div>
 

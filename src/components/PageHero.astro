@@ -30,12 +30,8 @@ const parts = accentParts(title);
 const widths = image ? [640, 960, 1280].filter((w) => w <= image.width) : [];
 ---
 
-<section class="on-blue relative isolate overflow-hidden bg-blue-700" data-hero>
-  <div
-    class="absolute inset-0 -z-20 bg-[radial-gradient(70rem_36rem_at_100%_0%,var(--color-blue-500),transparent_60%),radial-gradient(50rem_30rem_at_0%_100%,var(--color-blue-900),transparent_70%)]"
-    aria-hidden="true"
-  >
-  </div>
+<section class="on-blue grain relative isolate overflow-hidden bg-blue-700" data-hero>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="pointer-events-none absolute top-1/2 -right-56 -z-10 w-[52rem] -translate-y-1/2 text-white/15 lg:-right-24" aria-hidden="true" data-parallax="10">
     <GlobeLines />
   </div>
@@ -92,6 +88,7 @@ const widths = image ? [640, 960, 1280].filter((w) => w <= image.width) : [];
           <div
             class="orbit relative aspect-[4/3] shadow-[0_40px_80px_-30px_rgb(5_10_61/0.7)] lg:aspect-[5/4.4]"
             data-hero-media
+            data-tilt="5"
             style={transitionName ? `view-transition-name: ${transitionName}` : undefined}
           >
             <Image

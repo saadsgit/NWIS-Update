@@ -20,17 +20,13 @@ const { title, description = site.description } = Astro.props;
 const fullTitle = title ? `${plainText(title)} | ${site.name}` : `${site.name} | ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
-// Page transition: the old page fades out and rises, the new one fades up into place.
-const rise: TransitionDirectionalAnimations = {
-  forwards: {
-    old: { name: 'vt-out', duration: '200ms', easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fillMode: 'both' },
-    new: { name: 'vt-in', duration: '420ms', delay: '90ms', easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fillMode: 'both' },
-  },
-  backwards: {
-    old: { name: 'vt-out', duration: '200ms', easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fillMode: 'both' },
-    new: { name: 'vt-in', duration: '420ms', delay: '90ms', easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fillMode: 'both' },
-  },
+// Page transition: the new page opens as a circle from the link that was
+// clicked while the old page sinks back (keyframes in global.css).
+const openCircle = {
+  old: { name: 'vt-sink', duration: '650ms', easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fillMode: 'both' },
+  new: { name: 'vt-circle', duration: '700ms', easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fillMode: 'both' },
 };
+const pageTransition: TransitionDirectionalAnimations = { forwards: openCircle, backwards: openCircle };
 
 const schema = {
   '@context': 'https://schema.org',
@@ -54,7 +50,7 @@ const schema = {
 ---
 
 <!doctype html>
-<html lang="en" transition:name="root" transition:animate="none">
+<html lang="en" transition:name="root" transition:animate={pageTransition}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -78,6 +74,9 @@ const schema = {
       // Mark JS as available (enables reveal animations) and add a safety net:
       // if the animation script hasn't started within 2.5 s, show everything.
       document.documentElement.classList.add('js', 'is-first-load');
+      try {
+        if (localStorage.getItem('nwis-motion') === 'paused') document.documentElement.classList.add('motion-paused');
+      } catch (e) {}
       window.__nwisRevealTimer = setTimeout(function () {
         document.documentElement.classList.add('motion-failed');
       }, 2500);
@@ -95,7 +94,7 @@ const schema = {
     >
     </div>
     <Header />
-    <main id="main" tabindex="-1" class="outline-none" transition:animate={rise}>
+    <main id="main" tabindex="-1" class="outline-none">
       <slot />
     </main>
     <Footer />

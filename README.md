@@ -1,6 +1,6 @@
 # New World International School website
 
-A redesign of [newworldschool.com.sa](https://www.newworldschool.com.sa/), built with [Astro](https://astro.build/), [Tailwind CSS](https://tailwindcss.com/) and [GSAP](https://gsap.com/) as a fully static site. It keeps the school's logo and blue-and-white identity, and carries over all content from the current site.
+A redesign of [newworldschool.com.sa](https://www.newworldschool.com.sa/), built with [Astro](https://astro.build/), [Tailwind CSS](https://tailwindcss.com/), [GSAP](https://gsap.com/) and [Three.js](https://threejs.org/) as a fully static site. It keeps the school's logo and blue-and-white identity, and carries over all content from the current site.
 
 The visual and motion rules (palette, type, motion, page layouts) are written up in [docs/design-direction.md](docs/design-direction.md).
 
@@ -114,7 +114,17 @@ Animation is added with data attributes, so pages stay plain HTML:
 | `data-journey` | A line that fills with the scroll and marks `data-journey-step` items as reached |
 | `data-spotlight` | Soft glow that follows the pointer |
 
-The code is in `src/scripts/motion.ts` (GSAP ScrollTrigger and SplitText) and `src/scripts/ui.ts` (menus, filters, calendar, directory). Page transitions use Astro's `<ClientRouter />`; because it swaps the page without a reload, every script sets itself up on each page and tears down before the next one (see `src/scripts/main.ts`).
+| `data-tilt="5"` | Turns towards the mouse pointer by up to that many degrees, with a moving highlight (links styled as `.card` tilt by default) |
+
+The code is in `src/scripts/motion.ts` (GSAP ScrollTrigger and SplitText) and `src/scripts/ui.ts` (menus, filters, calendar, directory, tilt, the page-transition origin and the "Pause motion" switch). Page transitions use Astro's `<ClientRouter />`: the new page opens as a circle from the clicked link. Because the router swaps the page without a reload, every script sets itself up on each page and tears down before the next one (see `src/scripts/main.ts`).
+
+### 3D globe
+
+The home hero globe is built with [Three.js](https://threejs.org/) in `src/scripts/globe/`. It loads only on pages with a `[data-globe3d]` element, after the browser is idle, and falls back to the SVG globe without WebGL or JavaScript, or with Save-Data on.
+
+- Campus position, destinations and caption: `src/data/globe.ts`.
+- Land and Saudi Arabia dots: `src/scripts/globe/mask.ts`, a compact bitmask generated from Natural Earth data by `node scripts/generate-globe-mask.mjs`. The dev dependencies `world-atlas`, `topojson-client` and `d3-geo` are only needed to re-run that script.
+- The "Pause motion" button (`[data-motion-toggle]`, in the top bar of every page) stops the globe, the marquee and other looping animation, and remembers the choice in `localStorage`. Without JavaScript the loops don't start, because the button can't work.
 
 ## Accessibility and performance
 
@@ -122,7 +132,7 @@ The code is in `src/scripts/motion.ts` (GSAP ScrollTrigger and SplitText) and `s
 - With `prefers-reduced-motion: reduce`, nothing animates and all content shows immediately.
 - All content is readable without JavaScript. A safety timer reveals everything if the animation script fails to start.
 - Images are converted to responsive WebP with `srcset`, and below-the-fold images are lazy-loaded.
-- The only client JavaScript is the animation and interface bundle (about 62 KB gzipped, mostly GSAP) and Astro's router. GSAP Flip loads only on pages with filters.
+- The client JavaScript is the animation and interface bundle (about 55 KB gzipped, mostly GSAP) and Astro's router. GSAP Flip loads only on pages with filters, and Three.js (about 140 KB gzipped) only on the home page.
 
 ## Notes
 
