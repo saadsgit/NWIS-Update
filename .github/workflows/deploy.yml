@@ -17,11 +17,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      SITE_URL: https://saadsgit.github.io
-      BASE_PATH: /NWIS
     steps:
       - uses: actions/checkout@v4
+      # Project sites are served from https://<owner>.github.io/<repository>/
+      - name: Set site URL and base path from the repository
+        run: |
+          echo "SITE_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io" >> "$GITHUB_ENV"
+          echo "BASE_PATH=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 22

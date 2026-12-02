@@ -133,9 +133,9 @@ The code is in `src/scripts/motion.ts` (GSAP ScrollTrigger and SplitText) and `s
 
 ## Deploying to GitHub Pages
 
-`.github/workflows/deploy.yml` builds the site and publishes `dist/` to GitHub Pages on every push to `main` (and on manual runs). In the repository settings, set **Pages > Source** to **GitHub Actions**. The live site is at <https://saadsgit.github.io/NWIS/>.
+`.github/workflows/deploy.yml` builds the site and publishes `dist/` to GitHub Pages on every push to `main` (and on manual runs). In the repository settings, set **Pages > Source** to **GitHub Actions**. GitHub Pages on a private repository needs a paid GitHub plan (Pro, Team or Enterprise).
 
-The site is served from a sub-folder there, so the workflow sets two environment variables that `astro.config.mjs` reads:
+The site is served from a sub-folder named after the repository, for example `https://saadsgit.github.io/NWIS-Update/`. The workflow works out two environment variables from the repository's owner and name, and `astro.config.mjs` reads them:
 
 - `SITE_URL`: the origin, used for canonical URLs and social image links (default `https://www.newworldschool.com.sa`).
 - `BASE_PATH`: the sub-folder (default `/`).
