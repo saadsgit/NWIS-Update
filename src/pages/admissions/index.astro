@@ -1,0 +1,299 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import EventList from '@/components/EventList.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import Email from '@/components/Email.astro';
+import { site } from '@/data/site';
+import { telHref } from '@/data/contacts';
+import hero from '@/assets/photos/students-tablet.jpg';
+import kgPlay from '@/assets/photos/kg-play.jpg';
+
+const registrar = { name: 'Ms. Maha', phone: '+966 53 441 6548', email: 'maha@newworldschool.com.sa' };
+
+const facts = [
+  { icon: 'graduation-cap', title: 'KG 1 to Grade 12', text: 'Join at any stage of the Cambridge Pathway' },
+  { icon: 'school', title: 'Three sections', text: 'Boys, Girls and Kindergarten' },
+  { icon: 'globe', title: '50+ nationalities', text: 'A truly international community' },
+];
+
+const steps = [
+  { title: 'Pay the entrance exam fee', text: 'Visit the Accounts office (ground floor) to pay the entrance examination fee for KG 2 to Grade 12.' },
+  { title: 'Sit the entrance exam', text: 'Grades 1–12: bring your receipt to the Academic Director’s office (first floor). KG 1–3: go to the Kindergarten section.' },
+  { title: 'Receive your results', text: 'KG 1–3 results are announced the same day. Grades 1–12 results and the approval slip are issued three days after the exam.' },
+  { title: 'Collect the registration form', text: 'Take the approval slip to the Accounts office to pay for the registration form, then collect it from the Registration/Admission section.' },
+  { title: 'Submit the form and documents', text: 'Hand in the completed form with the required documents. After verification, your child’s roll number is issued.' },
+  { title: 'Pay fees and receive acceptance', text: 'Pay the fees at the Accounts office. The Academic Director’s office then issues your acceptance letter. Welcome to NWIS!' },
+];
+
+const documents = [
+  'Registration form, completed and signed by the parent',
+  'Health form, completed and signed by the parent',
+  'Child’s birth certificate: copy and original (the original is returned after verification)',
+  'Copies of the student’s and parents’ passports, Iqama and renewals',
+  'Report from the previous school attested by the MOE (if applicable)',
+  'Residence location map (if school transport is required)',
+  'Six recent passport-size photographs of the child',
+];
+
+const downloads = [
+  { title: 'Registration Form', href: url('/documents/registration-form.jpg'), type: 'JPG' },
+  { title: 'Health Form', href: url('/documents/health-form.jpg'), type: 'JPG' },
+  { title: 'Admission Checklist', href: url('/documents/admission-checklist.jpg'), type: 'JPG' },
+  { title: 'MOE Registration Form', href: url('/documents/moe-registration-form.jpg'), type: 'JPG' },
+  { title: 'Admission Flow Chart', href: url('/documents/admission-flow-chart.pdf'), type: 'PDF' },
+];
+
+const terms = [
+  'A one-time registration fee is payable for new students at the time of enrolment.',
+  'A re-registration fee is payable for students absent from school for more than two months.',
+  'A re-registration fee is payable for students joining Grade 1 from Kindergarten.',
+  'No term results or school leaving certificates are issued until all due fees are settled.',
+  'Fees are payable for the entire term, even if the student attends only part of it.',
+];
+
+const fees = [
+  'The tuition fee structure is available from the school admission office.',
+  'Tuition fees cover the full academic year and can be paid in full, in three term instalments, or in four instalments, each due before the 10th of its month.',
+  'Tuition fees paid are not refundable.',
+  'An annual charge applies for the Administration, Arts & Crafts, Technology and Practical levies.',
+];
+
+const next = [
+  { icon: 'shirt', title: 'School uniform', text: 'See the uniform for each grade', href: url('/admissions/uniform/') },
+  { icon: 'bus', title: 'School transport', text: 'Contact our bus contractor', href: url('/staff/#directory') },
+  { icon: 'school', title: 'Visit the campus', text: 'Book a tour with our team', href: url('/contact/#visit') },
+];
+---
+
+<BaseLayout
+  title="Admissions"
+  description={`Admissions for ${site.admissionsYear} are open at New World International School. Step-by-step process, required documents, forms, fees and terms.`}
+>
+  <PageHero
+    title="Join the New World *family*"
+    eyebrow={`Now enrolling for ${site.admissionsYear}`}
+    lead="We want to meet your child! Here is everything you need to join NWIS, step by step."
+    image={hero}
+    imageAlt="Two students working together with a tablet"
+    imagePosition="60% center"
+  >
+    <div class="flex flex-wrap gap-3">
+      <a href="#steps" class="btn btn-white btn-lg">See how to apply <Icon name="arrow-down" /></a>
+      <a href="#documents" class="btn btn-ghost btn-lg">Download forms</a>
+    </div>
+  </PageHero>
+
+  <!-- Quick facts -->
+  <section class="border-b border-line bg-white">
+    <ul class="shell grid gap-6 py-8 sm:grid-cols-3" data-stagger>
+      {
+        facts.map((f) => (
+          <li class="flex items-center gap-4">
+            <span class="icon-badge">
+              <Icon name={f.icon} />
+            </span>
+            <span>
+              <strong class="block text-blue-900">{f.title}</strong>
+              <span class="text-[0.9375rem] text-muted">{f.text}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Welcome -->
+  <section class="section">
+    <div class="shell grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <SectionHeading eyebrow="Welcome" title="Every child brings *unique gifts*" class="mb-6!" />
+        <p class="lead" data-reveal>
+          We create an educational experience that shapes eager students into purposeful, ethical, independent learners. Our students come from schools across the Kingdom and around the world, and they all share an insatiable curiosity.
+        </p>
+        <p class="mt-4 text-muted" data-reveal>
+          The diversity of our student body fosters mutual respect and the sharing of unique ideas. Your child’s gifts and talents can benefit from, and be served by, our community. We’d love to meet your family.
+        </p>
+        <div class="mt-8 grid gap-3 sm:grid-cols-2" data-stagger>
+          <a href={telHref(registrar.phone)} class="group lift flex items-center gap-4 rounded-2xl border border-line bg-white p-4 no-underline">
+            <span class="icon-badge size-12!"><Icon name="phone" /></span>
+            <span class="min-w-0">
+              <small class="block text-[0.8125rem] font-semibold text-muted">School Registrar</small>
+              <strong class="text-blue-900">{registrar.phone}</strong>
+            </span>
+          </a>
+          <a href={`mailto:${registrar.email}`} class="group lift flex items-center gap-4 rounded-2xl border border-line bg-white p-4 no-underline">
+            <span class="icon-badge size-12!"><Icon name="mail" /></span>
+            <span class="min-w-0">
+              <small class="block text-[0.8125rem] font-semibold text-muted">Email the registrar</small>
+              <strong class="break-words text-blue-900"><Email address={registrar.email} /></strong>
+            </span>
+          </a>
+        </div>
+      </div>
+      <div class="orbit aspect-[4/3]" data-reveal="clip">
+        <Image src={kgPlay} alt="Kindergarten children playing with building toys" widths={[400, 544]} sizes="(min-width: 1024px) 40vw, 92vw" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Six steps -->
+  <section class="section bg-blue-50" id="steps">
+    <div class="shell grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+      <div class="lg:sticky lg:top-[calc(var(--header-h)+2.5rem)] lg:self-start">
+        <SectionHeading eyebrow="How to apply" title="Six simple steps to *enrolment*" lead="Our admission staff will guide you at every stage. Here is what to expect when you visit the school." class="mb-8!" />
+        <div class="rounded-card border border-line bg-white p-6" data-reveal>
+          <p class="flex items-center gap-2 font-semibold text-blue-900"><Icon name="info" size={18} class="text-blue-700" /> Before you start</p>
+          <p class="mt-2 text-[0.9375rem] text-muted">
+            Prepare the documents in the checklist below. Questions about any step? Call the registrar on <a href={telHref(registrar.phone)}>{registrar.phone}</a>.
+          </p>
+        </div>
+      </div>
+
+      <ol class="relative grid gap-5" data-journey="y">
+        <span class="absolute top-6 bottom-6 left-[1.4rem] w-0.5 bg-[repeating-linear-gradient(180deg,var(--color-blue-200)_0_8px,transparent_8px_14px)]" aria-hidden="true"></span>
+        <span class="absolute top-6 bottom-6 left-[1.4rem] w-0.5 origin-top bg-blue-700" aria-hidden="true" data-journey-fill></span>
+        {
+          steps.map((s, i) => (
+            <li class="relative grid grid-cols-[auto_1fr] gap-5" data-journey-step data-journey-at={i / (steps.length - 1)} data-reveal>
+              <span class="step-dot">{String(i + 1).padStart(2, '0')}</span>
+              <div class="rounded-card border border-line bg-white p-6 shadow-soft-sm">
+                <h3 class="text-lg">{s.title}</h3>
+                <p class="mt-1.5 text-[0.9375rem] text-muted">{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Documents -->
+  <section class="section" id="documents">
+    <div class="shell grid items-start gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+      <div>
+        <SectionHeading eyebrow="Checklist" title="Documents *required*" lead="Please bring the following when you submit your registration form." class="mb-8!" />
+        <ul class="check-list text-ink/85" data-stagger>
+          {documents.map((d) => <li>{d}</li>)}
+        </ul>
+      </div>
+      <div class="on-blue spotlight relative isolate overflow-hidden rounded-[1.75rem] bg-blue-900 p-6 sm:p-8" data-spotlight data-reveal>
+        <h3 class="h3 flex items-center gap-3"><Icon name="download" size={24} class="text-sky-300" /> Forms &amp; downloads</h3>
+        <ul class="mt-6 grid gap-2.5" data-stagger>
+          {
+            downloads.map((d) => (
+              <li>
+                <a href={d.href} target="_blank" rel="noopener" data-astro-prefetch="false" class="group flex items-center gap-4 rounded-xl border border-white/10 bg-white/5 p-3.5 no-underline transition-colors duration-200 hover:border-white/30 hover:bg-white/10">
+                  <span class="grid size-10 flex-none place-items-center rounded-lg bg-white text-blue-800">
+                    <Icon name="file-text" size={20} />
+                  </span>
+                  <span class="flex-1">
+                    <strong class="block text-white">{d.title}</strong>
+                    <small class="text-[0.8125rem] font-semibold text-white/60">{d.type}</small>
+                  </span>
+                  <Icon name="download" size={20} class="text-white/70 transition-transform duration-300 ease-out group-hover:translate-y-0.5" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fees & terms -->
+  <section class="section bg-blue-50" id="fees">
+    <div class="shell grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+      <SectionHeading eyebrow="Fees & policies" title="Tuition fees and *terms*" lead="The fee structure for each grade is available from the admission office." />
+      <div class="grid content-start gap-4" data-stagger>
+        <details class="accordion" open>
+          <summary>
+            <Icon name="calendar-check" size={22} class="text-blue-700" /> Tuition fees
+            <span class="accordion-icon"><Icon name="plus" size={18} /></span>
+          </summary>
+          <div class="accordion-body">
+            <ul class="check-list text-[0.9375rem] text-ink/85">
+              {fees.map((f) => <li>{f}</li>)}
+            </ul>
+          </div>
+        </details>
+        <details class="accordion">
+          <summary>
+            <Icon name="clipboard-check" size={22} class="text-blue-700" /> Terms and conditions
+            <span class="accordion-icon"><Icon name="plus" size={18} /></span>
+          </summary>
+          <div class="accordion-body">
+            <ul class="check-list text-[0.9375rem] text-ink/85">
+              {terms.map((t) => <li>{t}</li>)}
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key dates + next steps -->
+  <section class="section">
+    <div class="shell grid gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <SectionHeading eyebrow="Key dates" title="Dates for *families*" class="mb-8!">
+          <a slot="action" href={url('/calendar/')} class="link-arrow"><span class="link">Full calendar</span> <Icon name="arrow-right" /></a>
+        </SectionHeading>
+        <div data-reveal>
+          <EventList limit={4} tone="tint" />
+        </div>
+      </div>
+      <div>
+        <SectionHeading eyebrow="Next steps" title="Getting *ready*" class="mb-8!" />
+        <ul class="grid gap-3" data-stagger>
+          {
+            next.map((n) => (
+              <li>
+                <a href={n.href} class="group lift flex items-center gap-4 rounded-2xl border border-line bg-white p-5 no-underline">
+                  <span class="icon-badge">
+                    <Icon name={n.icon} />
+                  </span>
+                  <span class="flex-1">
+                    <strong class="block text-blue-900">{n.title}</strong>
+                    <span class="text-[0.9375rem] text-muted">{n.text}</span>
+                  </span>
+                  <Icon name="arrow-right" class="text-blue-700 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner title="Ready to *apply*?" text="Our admission team will help with forms, entrance exams and visits. Call, email or book a campus tour." />
+</BaseLayout>
+
+<style>
+  @layer components {
+    .step-dot {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 2.8rem;
+      height: 2.8rem;
+      margin-top: 1rem;
+      border: 2px solid var(--color-blue-700);
+      border-radius: 50%;
+      background: var(--step-bg, var(--color-blue-700));
+      color: var(--step-fg, var(--color-white));
+      font-size: 0.875rem;
+      font-weight: 800;
+      box-shadow: 0 0 0 6px var(--color-blue-50);
+      transition:
+        background-color 0.4s var(--ease-out),
+        color 0.4s;
+    }
+  }
+</style>

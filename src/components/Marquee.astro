@@ -1,0 +1,34 @@
+---
+/**
+ * One looping strip of short facts. The list is rendered twice so the loop is
+ * seamless; the copy is hidden from assistive tech. Pauses on hover/focus and
+ * stops entirely for reduced motion.
+ */
+interface Props {
+  items: string[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<div class:list={['marquee', className]}>
+  <div class="marquee-track">
+    {
+      [0, 1].map((copy) => (
+        <ul class="flex flex-none items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {items.map((item) => (
+            <li class="flex items-center gap-[clamp(1.5rem,3vw,3rem)] pr-[clamp(1.5rem,3vw,3rem)] whitespace-nowrap">
+              <span>{item}</span>
+              <svg viewBox="0 0 24 24" class="size-4 flex-none text-sky-300" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M3 12h18" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>

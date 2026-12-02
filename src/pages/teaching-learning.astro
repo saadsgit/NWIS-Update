@@ -1,0 +1,102 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import GlobeLines from '@/components/GlobeLines.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import hero from '@/assets/photos/maths-abacus.jpg';
+import smart from '@/assets/photos/computer-lab-boys.jpg';
+import safe from '@/assets/photos/primary-presentation.jpg';
+
+const skills = [
+  { icon: 'brain-circuit', title: 'Critical thinking & problem solving' },
+  { icon: 'users', title: 'Collaboration and leading by influence' },
+  { icon: 'compass', title: 'Agility and adaptability' },
+  { icon: 'lightbulb', title: 'Initiative and entrepreneurialism' },
+  { icon: 'message-circle-heart', title: 'Effective oral and written communication' },
+  { icon: 'search', title: 'Accessing and analysing information' },
+  { icon: 'sparkles', title: 'Curiosity and imagination' },
+  { icon: 'laptop', title: 'Digital literacy' },
+];
+---
+
+<BaseLayout title="Teaching & Learning" description="Smart classrooms, 21st-century skills and a safe, supportive learning environment at New World International School.">
+  <PageHero
+    title="Teaching & *learning*"
+    eyebrow="Academics"
+    crumbs={[{ label: 'Academics', href: url('/programmes/') }]}
+    lead="Keeping pace with a fast-changing world, so lessons are interesting, innovative and interactive."
+    image={hero}
+    imageAlt="A student counting on a large wooden abacus"
+  />
+
+  <section class="section">
+    <div class="shell grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <SectionHeading
+          eyebrow="Smart classrooms"
+          title="Technology that makes learning *come alive*"
+          lead="Our ‘Smart Classes’ are equipped with the latest equipment and digital tools. Technology-enabled classrooms, combined with strong teaching strategies, help students find lessons stimulating and gain a better understanding."
+          class="mb-8!"
+        />
+        <ul class="check-list text-ink/85" data-stagger>
+          <li>Smart boards, projectors and laptops in every classroom</li>
+          <li>Modern computer labs, science labs and AV rooms</li>
+          <li>NWIS EdConnect LMS for assignments, quizzes and progress tracking</li>
+        </ul>
+      </div>
+      <div class="orbit aspect-[4/3]" data-reveal="clip">
+        <Image src={smart} alt="Primary students working on laptops in the computer lab" widths={[640, 960, 1520]} sizes="(min-width: 1024px) 44vw, 92vw" style="object-position: 40% center" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-blue relative isolate overflow-hidden bg-blue-900">
+    <div class="pointer-events-none absolute -top-40 -right-40 -z-10 w-[44rem] text-sky-400/20" aria-hidden="true" data-parallax="10"><GlobeLines /></div>
+    <div class="shell">
+      <SectionHeading
+        eyebrow="21st-century learning"
+        title="Skills for a *complex world*"
+        lead="Our curriculum is designed to produce 21st-century outcomes. A modern classroom must promote creativity, critical thinking, communication and collaboration, and NWIS teachers focus on these skills every day."
+      />
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        {
+          skills.map((s) => (
+            <li class="spotlight flex items-center gap-4 rounded-2xl border border-white/12 bg-white/5 p-5 font-semibold leading-snug text-white transition-colors duration-300 hover:border-white/25 hover:bg-white/10" data-spotlight>
+              <Icon name={s.icon} size={26} class="flex-none text-sky-300" />
+              <span>{s.title}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div class="orbit-alt aspect-[4/3] lg:order-2" data-reveal="clip">
+        <Image src={safe} alt="Primary students presenting to their class" widths={[400, 546]} sizes="(min-width: 1024px) 44vw, 92vw" />
+      </div>
+      <div>
+        <SectionHeading
+          eyebrow="Safe & supportive"
+          title="An environment where every child *feels secure*"
+          lead="We adhere to a strict anti-bullying policy and run programmes in character education and social and emotional skills, which improve students’ physical and emotional safety."
+          class="mb-6!"
+        />
+        <p class="text-muted" data-reveal>
+          We prevent all forms of bullying, including threats, harassment, social isolation, rumours and cyberbullying. A well-planned Crisis Management System emphasises prevention, from building design to discipline policies and programmes that improve school climate. Everyone at NWIS shares responsibility for the safety and wellbeing of all students.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3" data-reveal>
+          <a href={url('/documents/safety-manual.pdf')} class="btn" target="_blank" rel="noopener" data-astro-prefetch="false"><Icon name="file-text" /> Safety manual (PDF)</a>
+          <a href={url('/documents/attendance-requirements.pdf')} class="btn btn-outline" target="_blank" rel="noopener" data-astro-prefetch="false"><Icon name="file-text" /> Attendance requirements (PDF)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

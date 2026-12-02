@@ -1,0 +1,36 @@
+# Apache config for the new NWIS website.
+# Permanent redirects keep old bookmarks and search results working.
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^index\.php$ / [R=301,L]
+  RewriteRule ^about\.html$ /about/ [R=301,L]
+  RewriteRule ^management\.html$ /leadership/ [R=301,L]
+  RewriteRule ^gprofile\.html$ /graduate-profile/ [R=301,L]
+  RewriteRule ^accolades\.html$ /accolades/ [R=301,L]
+  RewriteRule ^pgm\.html$ /programmes/ [R=301,L]
+  RewriteRule ^kinder\.html$ /programmes/kindergarten/ [R=301,L]
+  RewriteRule ^primary\.html$ /programmes/primary/ [R=301,L]
+  RewriteRule ^middle\.html$ /programmes/middle/ [R=301,L]
+  RewriteRule ^high\.html$ /programmes/high/ [R=301,L]
+  RewriteRule ^external\.html$ /external-exams/ [R=301,L]
+  RewriteRule ^teach\.html$ /teaching-learning/ [R=301,L]
+  RewriteRule ^terms\.html$ /admissions/ [R=301,L]
+  RewriteRule ^uniform\.html$ /admissions/uniform/ [R=301,L]
+  RewriteRule ^campus\.html$ /campus/ [R=301,L]
+  RewriteRule ^student\.html$ /students/ [R=301,L]
+  RewriteRule ^parent\.html$ /parents/ [R=301,L]
+  RewriteRule ^alumni\.html$ /alumni/ [R=301,L]
+  RewriteRule ^testi\.html$ /alumni/ [R=301,L]
+  RewriteRule ^gallery\.php$ /gallery/ [R=301,L]
+  RewriteRule ^contact\.html$ /contact/ [R=301,L]
+</IfModule>
+
+# Long-lived caching for fingerprinted build assets.
+<IfModule mod_headers.c>
+  <FilesMatch "^_astro/">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

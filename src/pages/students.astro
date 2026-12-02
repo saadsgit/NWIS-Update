@@ -1,0 +1,222 @@
+---
+import { url } from '@/utils/url';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import hero from '@/assets/photos/classroom-smile.jpg';
+
+const council = [
+  'Head Boy / Head Girl',
+  'Deputy Head Boy / Deputy Head Girl',
+  'Sports Captain (Boy and Girl)',
+  'Sports Vice Captain (Boy and Girl)',
+  'House Captain (Boy and Girl)',
+  'House Vice Captain (Boy and Girl)',
+];
+
+// House colours are part of each house's identity.
+const houses = [
+  { name: 'Topaz', colour: 'Yellow', hex: '#f5b800' },
+  { name: 'Ruby', colour: 'Red', hex: '#d92d3a' },
+  { name: 'Emerald', colour: 'Green', hex: '#1c9a5a' },
+  { name: 'Sapphire', colour: 'Blue', hex: '#0d19a3' },
+];
+
+const mentorRoles = ['Counsellor', 'Motivator', 'Coach', 'Advisor', 'Role Model', 'Door Opener', 'Teacher', 'Guide'];
+
+const counsellorRoles = [
+  'Encourage a safe school climate of trust and respect',
+  'Offer brief, solution-focused counselling individually and in groups',
+  'Help students who are struggling to make positive behaviour choices',
+  'Provide emotional, social, developmental and behavioural support to students and families',
+  'Collaborate with parents, teachers, support staff and administration',
+  'Maintain confidentiality unless there is a need to know or a safety concern',
+  'Teach classroom guidance lessons on respect, responsibility, fairness and caring',
+  'Consult with teachers regularly about students’ needs',
+];
+
+const jump = [
+  { label: 'Student Council', href: '#council' },
+  { label: 'Houses', href: '#houses' },
+  { label: 'Mentoring', href: '#mentoring' },
+  { label: 'Counselling', href: '#counselling' },
+  { label: 'Career guidance', href: '#careers' },
+];
+---
+
+<BaseLayout title="Students" description="Student Council, the House System, mentoring, student counselling and career counselling at New World International School.">
+  <PageHero
+    title="Student *life*"
+    eyebrow="School life"
+    lead="Leadership, belonging and support, so every student feels valued and ready for the future."
+    image={hero}
+    imageAlt="A smiling primary student at her desk"
+    imagePosition="38% center"
+  >
+    <nav class="flex flex-wrap gap-2" aria-label="On this page">
+      {jump.map((j) => <a href={j.href} class="btn btn-ghost btn-sm">{j.label}</a>)}
+    </nav>
+  </PageHero>
+
+  <section class="section" id="council">
+    <div class="shell grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <SectionHeading
+          eyebrow="Student Council"
+          title="The voice of *our students*"
+          lead="The Student Council is elected by students at the start of each academic year. Grade 11 and 12 students are nominated for leadership positions in the Girls and Boys sections, and prefects are elected from Grades 8 to 12."
+          class="mb-6!"
+        />
+        <p class="text-muted" data-reveal>
+          The council brings positive change to student life, helps maintain discipline and ensures school policies, such as the Anti-Bullying Policy, run smoothly. It also encourages students to organise school activities and the monthly newsletter.
+        </p>
+      </div>
+      <ul class="grid gap-2.5" data-stagger>
+        {
+          council.map((r) => (
+            <li class="flex items-center gap-3.5 rounded-2xl border border-line bg-white px-5 py-4 font-semibold text-blue-900">
+              <Icon name="badge-check" size={20} class="flex-none text-blue-700" />
+              {r}
+            </li>
+          ))
+        }
+        <li class="flex items-center gap-3.5 rounded-2xl bg-blue-50 px-5 py-4 font-semibold text-blue-900">
+          <Icon name="users" size={20} class="flex-none text-blue-700" />
+          Prefects from Grade 8 – 12
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50" id="houses">
+    <div class="shell">
+      <SectionHeading
+        align="center"
+        eyebrow="House System"
+        title="Four houses, *one community spirit*"
+        lead="Every student from Grade 1 to 12 belongs to a house. Teachers award house points for effort, achievement, good behaviour, excellence and sportsmanship, all adding to the grand house total."
+      />
+      <ul class="grid grid-cols-2 gap-5 lg:grid-cols-4" data-stagger>
+        {
+          houses.map((h) => (
+            <li class="house lift relative flex flex-col items-center overflow-hidden rounded-card border border-line bg-white px-6 py-9 text-center" style={`--house: ${h.hex}`}>
+              <span class="house-shield mb-5 grid size-20 place-items-center rounded-full">
+                <Icon name="shield-check" size={36} />
+              </span>
+              <strong class="font-display text-2xl font-bold text-blue-900">{h.name}</strong>
+              <span class="text-[0.9375rem] font-semibold text-muted">{h.colour}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="mentoring">
+    <div class="shell grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <SectionHeading
+          eyebrow="Mentoring"
+          title="Extra support *beyond the classroom*"
+          lead="Our systematic mentoring programme supports students through outside-the-classroom conversations, tutoring, skills training and listening to their perspectives, creating a real sense of belonging."
+          class="mb-6!"
+        />
+        <p class="text-muted" data-reveal>
+          Mentors also help pupils overcome behavioural, social or emotional problems that affect their learning. Over time, the programme has brought positive change to students’ holistic development.
+        </p>
+      </div>
+      <div class="mentor relative mx-auto grid aspect-square w-full max-w-[30rem] place-items-center" data-reveal="scale">
+        <span class="absolute inset-[8%] rounded-full border border-dashed border-blue-200" aria-hidden="true"></span>
+        <div class="grid aspect-square w-[34%] place-items-center rounded-full bg-blue-700 text-center font-display text-[clamp(1rem,0.8rem+1vw,1.4rem)] leading-tight font-semibold text-white shadow-[0_0_0_14px_var(--color-blue-50),0_0_0_15px_var(--color-blue-100)]">
+          NWIS<br />Mentor
+        </div>
+        <ul class="absolute inset-0">
+          {mentorRoles.map((r, i) => <li style={`--i: ${i}`}>{r}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50" id="counselling">
+    <div class="shell">
+      <SectionHeading
+        eyebrow="Student counselling"
+        title="Helping every student *succeed*"
+        lead="Our counsellors support academic achievement and personal and social development, working within each student’s world rather than forcing students to fit into their values. They work closely with teachers and the administration to build a full picture of each student’s strengths."
+      />
+      <ul class="check-list grid gap-x-10 rounded-card border border-line bg-white p-7 text-ink/85 shadow-soft-sm sm:p-9 md:grid-cols-2" data-stagger>
+        {counsellorRoles.map((r) => <li>{r}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="careers">
+    <div class="shell shell-narrow text-center">
+      <span class="icon-badge mx-auto mb-6" data-reveal><Icon name="graduation-cap" /></span>
+      <SectionHeading
+        align="center"
+        eyebrow="Career counselling"
+        title="Turning passions *into careers*"
+        lead="We bridge the gap between students’ personal aptitudes and the ever-evolving job market. Career guidance gives students the opportunity to translate their passions into a career."
+        class="mb-8!"
+      />
+      <div class="flex flex-wrap justify-center gap-3" data-reveal>
+        <a href={url('/campus/#university')} class="btn">University visits <Icon name="arrow-right" /></a>
+        <a href={url('/parents/')} class="btn btn-outline">Parent Council volunteers</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>
+
+<style>
+  @layer components {
+    .house::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 6px;
+      background: var(--house);
+    }
+
+    .house-shield {
+      background: color-mix(in srgb, var(--house) 14%, white);
+      color: var(--house);
+      transition: rotate 0.6s var(--ease-out);
+    }
+
+    .house:hover .house-shield {
+      rotate: -10deg;
+    }
+
+    .mentor li {
+      --angle: calc(var(--i) * 45deg - 90deg);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid var(--color-blue-100);
+      border-radius: 999px;
+      background: var(--color-white);
+      box-shadow: var(--shadow-soft-sm);
+      color: var(--color-blue-800);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transform: translate(-50%, -50%) rotate(var(--angle)) translate(min(12.5rem, 40vw)) rotate(calc(-1 * var(--angle)));
+      transition:
+        background-color 0.25s,
+        color 0.25s,
+        border-color 0.25s;
+    }
+
+    .mentor li:hover {
+      border-color: var(--color-blue-700);
+      background: var(--color-blue-700);
+      color: var(--color-white);
+    }
+  }
+</style>

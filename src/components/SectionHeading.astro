@@ -1,0 +1,49 @@
+---
+/**
+ * Section heading: eyebrow, h2 (lines rise out of a mask on scroll; mark one
+ * accent phrase with *asterisks*) and lead. Content in the "action" slot sits
+ * to the right on wide screens, e.g. a "See all" link.
+ */
+import { accentParts } from '@/utils/text';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  align?: 'left' | 'center';
+  id?: string;
+  as?: 'h2' | 'h3';
+  class?: string;
+  /** Extra classes for the title, e.g. a narrower measure. */
+  titleClass?: string;
+}
+
+const { eyebrow, title, lead, align = 'left', id, as: Tag = 'h2', class: className, titleClass } = Astro.props;
+const parts = accentParts(title);
+const hasAction = Astro.slots.has('action');
+---
+
+<div
+  class:list={[
+    'mb-10 sm:mb-14',
+    hasAction && 'flex flex-wrap items-end justify-between gap-x-10 gap-y-6',
+    !hasAction && align === 'center' && 'mx-auto max-w-3xl text-center',
+    className,
+  ]}
+>
+  <div class:list={['flex flex-col gap-4', hasAction ? 'max-w-3xl' : align === 'center' ? 'items-center' : 'max-w-3xl']}>
+    {eyebrow && <p class="eyebrow" data-reveal>{eyebrow}</p>}
+    <Tag id={id} class:list={['h2', titleClass]} data-split>
+      {parts.map((p) => (p.accent ? <em class="accent">{p.text}</em> : p.text))}
+    </Tag>
+    {lead && <p class="lead max-w-[62ch]" data-reveal>{lead}</p>}
+    <slot />
+  </div>
+  {
+    hasAction && (
+      <div class="max-w-full" data-reveal>
+        <slot name="action" />
+      </div>
+    )
+  }
+</div>

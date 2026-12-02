@@ -1,0 +1,173 @@
+---
+import { url } from '@/utils/url';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import SubjectTables from '@/components/SubjectTables.astro';
+import EventList from '@/components/EventList.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import { universityNotes } from '@/data/subjects';
+import hero from '@/assets/photos/lab-microscope.jpg';
+
+const exams = [
+  {
+    id: 'checkpoint',
+    icon: 'clipboard-check',
+    level: 'Grades 6 – 8',
+    title: 'Cambridge Checkpoint',
+    text: 'Cambridge Primary Checkpoint is taken at the end of Grade 6, and Cambridge Secondary Checkpoint in Grade 7/8. The tests cover English, English as a Second Language, Mathematics and Science.',
+  },
+  {
+    id: 'igcse',
+    icon: 'book-open',
+    level: 'Ages 14 – 16',
+    title: 'Cambridge IGCSE',
+    text: 'The world’s most popular international qualification for 14 to 16 year olds, recognised by leading universities and employers worldwide.',
+  },
+  {
+    id: 'a-level',
+    icon: 'graduation-cap',
+    level: 'Ages 16 – 19',
+    title: 'AS & A Level',
+    text: 'Internationally benchmarked qualifications that prepare learners for university, taken in over 125 countries with a choice of 60 subjects.',
+  },
+];
+
+const checkpointFeatures = [
+  'Tests are marked by Cambridge examiners in the UK and benchmark performance internationally.',
+  'Each learner receives a statement of achievement and a diagnostic feedback report.',
+  'Reports compare performance with the curriculum, the learning group, the whole school and all learners worldwide.',
+  'Teachers use the results to plan future learning and provide extra coaching where it is needed.',
+];
+
+const streams = [
+  { icon: 'flask-conical', title: 'Science stream', subjects: ['English', 'Physics', 'Chemistry', 'Mathematics or Biology', 'ICT', 'Computer Science'] },
+  { icon: 'presentation', title: 'Commerce stream', subjects: ['English', 'Mathematics', 'Accounting', 'Business Studies', 'Economics'] },
+];
+---
+
+<BaseLayout title="External Exams" description="Cambridge Checkpoint, IGCSE and AS & A Level examinations at New World International School, with subject codes and university entry guidance.">
+  <PageHero
+    title="External *exams*"
+    eyebrow="Academics"
+    crumbs={[{ label: 'Academics', href: url('/programmes/') }]}
+    lead="Internationally recognised examinations that open doors to universities around the world."
+    image={hero}
+    imageAlt="Students using microscopes in the science lab"
+    imagePosition="35% center"
+  />
+
+  <section class="section">
+    <div class="shell">
+      <ul class="grid gap-5 md:grid-cols-3" data-stagger>
+        {
+          exams.map((e) => (
+            <li>
+              <a href={`#${e.id}`} class="card group spotlight h-full" data-spotlight>
+                <span class="icon-badge mb-6">
+                  <Icon name={e.icon} />
+                </span>
+                <span class="tag mb-3">{e.level}</span>
+                <h3>{e.title}</h3>
+                <p>{e.text}</p>
+                <span class="link-arrow mt-auto pt-5">
+                  <span class="link">Read more</span> <Icon name="arrow-down" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50" id="checkpoint">
+    <div class="shell grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <SectionHeading
+        eyebrow="Grades 6 – 8"
+        title="Cambridge *Checkpoint*"
+        lead="Conducted by Cambridge Assessment International Education (CAIE), Checkpoint tests skills, knowledge and understanding of the curriculum. Special classes and training materials help NWIS students face these examinations with ease."
+        class="mb-0!"
+      />
+      <ul class="check-list rounded-card border border-line bg-white p-7 text-ink/85 shadow-soft-sm sm:p-8" data-stagger>
+        {checkpointFeatures.map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="igcse">
+    <div class="shell grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <SectionHeading
+          eyebrow="Ages 14 – 16"
+          title="Cambridge *IGCSE*"
+          lead="Developed over 30 years ago, IGCSE is tried, tested and trusted by schools worldwide: an international passport to progression and success."
+          class="mb-8!"
+        />
+        <div class="flex gap-4 rounded-card bg-blue-50 p-6 text-blue-700" data-reveal>
+          <Icon name="calendar-check" size={26} class="flex-none" />
+          <div>
+            <h3 class="text-lg">When are exams held?</h3>
+            <p class="mt-2 text-[0.9375rem] text-ink/80">
+              Examinations take place in <strong>May/June</strong> and <strong>October/November</strong> each year, with results issued in August and February respectively.
+            </p>
+            <p class="mt-2 text-[0.9375rem] text-ink/80">
+              Students register through the school: in <strong>January</strong> for May/June and in <strong>June</strong> for October/November.
+            </p>
+          </div>
+        </div>
+        <div class="mt-8" data-reveal>
+          <div class="mb-4 flex items-center justify-between gap-4">
+            <h3 class="h3">Upcoming exam dates</h3>
+            <a href={url('/calendar/')} class="link-arrow text-[0.875rem]"><span class="link">Calendar</span> <Icon name="arrow-right" size={16} /></a>
+          </div>
+          <EventList limit={3} only={['exam']} tone="tint" />
+        </div>
+      </div>
+      <div data-reveal>
+        <h3 class="h3">Subject codes</h3>
+        <p class="mt-2 mb-5 text-muted">Cambridge syllabus codes for the subjects offered at NWIS.</p>
+        <SubjectTables id="exam-subjects" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50" id="a-level">
+    <div class="shell">
+      <SectionHeading
+        eyebrow="Ages 16 – 19"
+        title="Cambridge International *AS & A Level*"
+        lead="Cambridge Advanced builds on the foundations of IGCSE and prepares learners for university. Syllabuses are designed for an international audience and avoid cultural bias, and the flexible subject combinations make them popular with learners."
+      />
+      <div class="grid gap-5 md:grid-cols-2" data-stagger>
+        {
+          streams.map((s) => (
+            <div class="card card-hover group">
+              <span class="icon-badge mb-6">
+                <Icon name={s.icon} />
+              </span>
+              <h3>{s.title}</h3>
+              <ul class="mt-3 flex flex-wrap gap-2">
+                {s.subjects.map((sub) => (
+                  <li class="rounded-full border border-line bg-blue-50 px-3.5 py-1.5 text-[0.875rem] font-semibold text-blue-900">{sub}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell shell-narrow">
+      <SectionHeading eyebrow="Planning ahead" title="University entry *requirements*" lead="Requirements differ by country. Here are the most common ones our families ask about." />
+      <ul class="check-list text-ink/85" data-stagger>
+        {universityNotes.map((n) => <li>{n}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

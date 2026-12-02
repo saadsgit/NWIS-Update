@@ -1,0 +1,119 @@
+---
+import { url } from '@/utils/url';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import hero from '@/assets/photos/physics-lab.jpg';
+
+const attributes = [
+  {
+    icon: 'graduation-cap',
+    title: 'Academic Achievement',
+    points: [
+      'Achieves the highest possible academic qualifications that lead where they want to go',
+      'Uses core knowledge for further inquiry and exploration across fields of interest',
+      'Embraces learning and academic challenges',
+      'Builds transferable skills such as bilingualism, critical thinking and teamwork',
+      'Navigates college and career opportunities with a clear post-graduate plan',
+    ],
+  },
+  {
+    icon: 'compass',
+    title: 'Personal Direction',
+    points: ['Sets personal goals and a realistic, informed pathway', 'Is open to learning', 'Takes accountability for their own success'],
+  },
+  {
+    icon: 'message-circle-heart',
+    title: 'Effective Communicator',
+    points: [
+      'Communicates articulately and confidently in all mediums',
+      'Expresses ideas clearly and appropriately for the audience',
+      'Uses negotiation and resolution strategies',
+      'Gives and receives feedback',
+      'Writes effectively, supported with evidence',
+    ],
+  },
+  {
+    icon: 'heart-handshake',
+    title: 'Complete Wellbeing',
+    points: ['Is mentally and physically well', 'Thinks independently and is resilient, empathetic, healthy and collaborative', 'Knows when and how to seek support'],
+  },
+  {
+    icon: 'medal',
+    title: 'Well-Rounded Individual',
+    points: ['Participates in a range of school activities across sports, arts, culture, leadership, service and academics'],
+  },
+  {
+    icon: 'users',
+    title: 'Socially & Civically Engaged',
+    points: [
+      'Understands self, personal needs and identity',
+      'Embraces a worldly view and makes informed judgements',
+      'Values cultural competence and diversity in all its forms',
+      'Has the knowledge and confidence to be an upstander',
+      'Respects themselves, others and the environment',
+    ],
+  },
+  {
+    icon: 'brain-circuit',
+    title: 'Technologically Proficient & Responsible',
+    points: ['Is fluent in computation, research and information', 'Practises responsible digital citizenship and appropriate use of social media', 'Engages confidently with new technology'],
+  },
+  {
+    icon: 'sparkles',
+    title: 'Creative & Innovative',
+    points: ['Finds visionary solutions to problems', 'Evaluates the effectiveness of a solution', 'Responds to real-world challenges'],
+  },
+];
+---
+
+<BaseLayout title="Graduate Profile" description="The eight attributes that guide every NWIS student from Kindergarten to Grade 12 towards life, work and study beyond high school.">
+  <PageHero
+    title="Graduate *Profile*"
+    eyebrow="About NWIS"
+    crumbs={[{ label: 'About', href: url('/about/') }]}
+    lead="The attributes that guide K–12 students towards a strong academic foundation for life, work and study beyond high school."
+    image={hero}
+    imageAlt="A high school student conducting a physics experiment"
+    imagePosition="38% center"
+  />
+
+  <section class="section">
+    <div class="shell">
+      <SectionHeading
+        eyebrow="The NWIS graduate"
+        title="Eight qualities we nurture in *every learner*"
+        lead="The graduate profile also helps us measure how well we are achieving our vision and decide our future priorities."
+      >
+        <a slot="action" href={url('/documents/graduate-profile.jpg')} class="btn btn-outline" target="_blank" rel="noopener" data-astro-prefetch="false">
+          <Icon name="download" /> Download the poster
+        </a>
+      </SectionHeading>
+
+      <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        {
+          attributes.map((a, i) => (
+            <li class="card card-hover group spotlight" data-spotlight>
+              <div class="mb-6 flex items-start justify-between">
+                <span class="icon-badge">
+                  <Icon name={a.icon} />
+                </span>
+                <span class="font-display text-4xl leading-none font-bold text-blue-100 transition-colors duration-500 group-hover:text-blue-200">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <h3>{a.title}</h3>
+              <ul class="mt-2 grid list-disc gap-2 pl-4 text-[0.9375rem] text-muted marker:text-blue-400">
+                {a.points.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

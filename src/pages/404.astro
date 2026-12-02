@@ -1,0 +1,35 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import GlobeLines from '@/components/GlobeLines.astro';
+import Icon from '@/components/Icon.astro';
+import emblem from '@/assets/brand/emblem.png';
+
+const links = [
+  { label: 'Admissions', href: url('/admissions/') },
+  { label: 'School calendar', href: url('/calendar/') },
+  { label: 'News', href: url('/news/') },
+  { label: 'Contact us', href: url('/contact/') },
+];
+---
+
+<BaseLayout title="Page not found">
+  <section class="on-blue relative isolate overflow-hidden bg-blue-700 py-24 text-center sm:py-32" data-hero>
+    <div class="pointer-events-none absolute top-1/2 left-1/2 -z-10 w-[56rem] max-w-[160%] -translate-x-1/2 -translate-y-1/2 text-white/20" aria-hidden="true">
+      <GlobeLines orbit spin />
+    </div>
+    <div class="shell shell-narrow">
+      <span class="mx-auto mb-8 grid size-28 place-items-center rounded-full bg-white p-2 shadow-soft-lg" data-hero-fade>
+        <Image src={emblem} alt="" width={120} height={119} class="h-auto w-full" />
+      </span>
+      <p class="eyebrow justify-center" data-hero-fade>Error 404</p>
+      <h1 class="h1 mx-auto mt-4 max-w-[16ch]" data-split="hero">We couldn’t find <em class="accent">that page</em></h1>
+      <p class="lead mx-auto mt-6 max-w-[48ch]" data-hero-fade>The page may have moved as part of our new website. Try one of these instead:</p>
+      <div class="mt-10 flex flex-wrap justify-center gap-3" data-hero-fade>
+        <a href={url('/')} class="btn btn-white btn-lg"><Icon name="house-heart" /> Back to home</a>
+        {links.map((l) => <a href={l.href} class="btn btn-ghost btn-lg">{l.label}</a>)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

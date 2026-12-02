@@ -1,0 +1,192 @@
+---
+import { url } from '@/utils/url';
+import { initials } from '@/utils/text';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import GlobeLines from '@/components/GlobeLines.astro';
+import Icon from '@/components/Icon.astro';
+import Email from '@/components/Email.astro';
+import { site, stats } from '@/data/site';
+import { leaders } from '@/data/leadership';
+import { contactGroups, telHref } from '@/data/contacts';
+import hero from '@/assets/photos/computer-lab-teacher.jpg';
+
+const photoFor = (leaderId?: string) => leaders.find((l) => l.id === leaderId)?.photo;
+const teachers = stats.find((s) => s.label === 'Teachers');
+const nationalities = stats.find((s) => s.label === 'Nationalities');
+const total = contactGroups.reduce((n, g) => n + g.people.length, 0);
+
+const highlights = [
+  { value: `${teachers?.value ?? ''}`, label: 'Teachers' },
+  { value: `${nationalities?.value ?? ''}${nationalities?.suffix ?? ''}`, label: 'Nationalities in our community' },
+  { value: '3', label: 'Sections: Boys, Girls and KG' },
+];
+---
+
+<BaseLayout title="Our Staff" description="Meet the leadership team of New World International School and find the right person to contact in our staff directory.">
+  <PageHero
+    title="Our *people*"
+    eyebrow="About NWIS"
+    crumbs={[{ label: 'About', href: url('/about/') }]}
+    lead="Meet the team leading the school and find the right person to contact, from admissions to transport."
+    image={hero}
+    imageAlt="A teacher guiding primary students on laptops in the computer lab"
+    imagePosition="45% center"
+  >
+    <div class="flex flex-wrap gap-3">
+      <a href="#directory" class="btn btn-white btn-lg"><Icon name="search" /> Find a staff member</a>
+      <a href="#careers" class="btn btn-ghost btn-lg">Careers at NWIS</a>
+    </div>
+  </PageHero>
+
+  <!-- Highlights -->
+  <section class="border-b border-line bg-white">
+    <ul class="shell grid gap-6 py-8 sm:grid-cols-3" data-stagger>
+      {
+        highlights.map((h) => (
+          <li class="flex items-baseline gap-4">
+            <strong class="font-display text-4xl leading-none font-bold text-blue-700 tabular-nums">{h.value}</strong>
+            <span class="text-[0.9375rem] text-muted">{h.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Leadership -->
+  <section class="section">
+    <div class="shell">
+      <SectionHeading eyebrow="Leadership" title="The people *leading NWIS*" lead="An experienced team committed to an excellent education for every child, in a caring and supportive environment.">
+        <a slot="action" href={url('/leadership/')} class="link-arrow"><span class="link">Read their messages</span> <Icon name="arrow-right" /></a>
+      </SectionHeading>
+      <ul class="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-5" data-stagger>
+        {
+          leaders.map((l) => (
+            <li>
+              <a href={url(`/leadership/#${l.id}`)} class="group lift flex h-full flex-col items-center rounded-card border border-line bg-white p-5 pb-6 text-center no-underline">
+                <div class="portrait mb-5 aspect-[194/223] w-full max-w-[11rem]">
+                  <Image src={l.photo} alt={`Portrait of ${l.name}`} widths={[194]} sizes="11rem" class="size-full object-cover object-top" />
+                </div>
+                <strong class="leading-snug text-blue-900">{l.name}</strong>
+                <span class="mt-1 text-[0.875rem] text-muted">{l.role}</span>
+                <span class="link-arrow mt-auto pt-4 text-[0.8125rem]">
+                  <span class="link">Read message</span> <Icon name="arrow-right" size={16} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Directory -->
+  <section class="section bg-blue-50" id="directory" data-directory>
+    <div class="shell">
+      <SectionHeading eyebrow="Staff directory" title="Reach the *right person*" lead="Search by name or role, or browse by department. Phone numbers open your dialler and email addresses open your mail app." />
+
+      <form role="search" class="mb-8 grid gap-4 rounded-card border border-line bg-white p-4 shadow-soft-sm sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center" data-reveal>
+        <label class="relative block">
+          <span class="sr-only">Search staff by name or role</span>
+          <Icon name="search" size={20} class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+          <input type="search" class="input pl-12" placeholder="Search by name or role, e.g. registrar" autocomplete="off" data-directory-search />
+        </label>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by department">
+          <button type="button" class="chip" data-directory-group="all" aria-pressed="true">Everyone</button>
+          {
+            contactGroups.map((g) => (
+              <button type="button" class="chip" data-directory-group={g.id} aria-pressed="false">
+                {g.title.replace('School ', '')}
+              </button>
+            ))
+          }
+        </div>
+      </form>
+
+      <p class="mb-6 text-[0.9375rem] text-muted" aria-live="polite">
+        Showing <strong class="text-blue-900" data-directory-count>{total} people</strong>
+      </p>
+
+      <div class="grid gap-10">
+        {
+          contactGroups.map((g) => (
+            <section aria-labelledby={`dir-${g.id}`} data-directory-section>
+              <h3 id={`dir-${g.id}`} class="mb-4 flex items-center gap-3 text-lg">
+                {g.title}
+                <span class="h-px flex-1 bg-blue-200" aria-hidden="true" />
+              </h3>
+              <ul class="grid gap-3 md:grid-cols-2" data-stagger>
+                {g.people.map((p) => {
+                  const photo = photoFor(p.leaderId);
+                  return (
+                    <li
+                      class="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 transition-[border-color,box-shadow] duration-300 hover:border-blue-200 hover:shadow-soft"
+                      data-person
+                      data-group={g.id}
+                      data-search={`${p.name} ${p.role} ${g.title}`.toLowerCase()}
+                    >
+                      {photo ? (
+                        <Image src={photo} alt="" width={112} height={112} class="size-14 flex-none rounded-full object-cover object-top ring-4 ring-blue-50" />
+                      ) : (
+                        <span class="grid size-14 flex-none place-items-center rounded-full bg-blue-700 font-display text-lg font-bold text-white ring-4 ring-blue-50" aria-hidden="true">
+                          {initials(p.name)}
+                        </span>
+                      )}
+                      <div class="min-w-0 flex-1">
+                        <strong class="block text-blue-900">{p.name}</strong>
+                        <span class="block text-[0.875rem] text-muted">{p.role}</span>
+                        <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[0.875rem] font-semibold">
+                          {p.phone && (
+                            <a href={telHref(p.phone)} class="inline-flex items-center gap-1.5 no-underline">
+                              <Icon name="phone" size={14} /> <span class="link">{p.phone}</span>
+                            </a>
+                          )}
+                          {p.email && (
+                            <a href={`mailto:${p.email}`} class="inline-flex min-w-0 items-center gap-1.5 no-underline">
+                              <Icon name="mail" size={14} class="flex-none" />
+                              <span class="link break-all">
+                                <Email address={p.email} />
+                              </span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+
+      <p class="rounded-card border border-dashed border-blue-200 bg-white p-8 text-center text-muted" data-directory-empty hidden>
+        No one matches that search. Try a role such as “principal” or “accountant”, or call the main office on <a href={site.phoneHref}>{site.phone}</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Careers -->
+  <section class="section-sm" id="careers">
+    <div class="shell">
+      <div class="spotlight on-blue relative isolate grid gap-8 overflow-hidden rounded-[2rem] bg-blue-700 px-6 py-12 sm:px-12 lg:grid-cols-[1.3fr_1fr] lg:items-center lg:px-16" data-spotlight data-reveal="scale">
+        <div class="pointer-events-none absolute -right-28 -bottom-48 -z-10 w-[34rem] text-white/20" aria-hidden="true">
+          <GlobeLines />
+        </div>
+        <div>
+          <p class="eyebrow">Careers</p>
+          <h2 class="h2 mt-4 max-w-[16ch]" data-split>Teach at <em class="accent">New World</em></h2>
+          <p class="mt-5 max-w-[52ch] text-white/80">
+            We look for teachers and staff who are modern in outlook, innovative and independent in their thinking. Send your CV and the role you are interested in, and our academic team will be in touch.
+          </p>
+        </div>
+        <div class="flex flex-col gap-3 lg:items-end">
+          <a href={`mailto:${site.careersEmail}?subject=${encodeURIComponent('Job application')}`} class="btn btn-white btn-lg lg:min-w-72"><Icon name="mail" /> Email your CV</a>
+          <p class="text-[0.9375rem] text-white/80 lg:text-right"><Email address={site.careersEmail} /></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

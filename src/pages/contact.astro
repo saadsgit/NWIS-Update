@@ -1,0 +1,175 @@
+---
+import { url } from '@/utils/url';
+import { initials } from '@/utils/text';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Icon from '@/components/Icon.astro';
+import Email from '@/components/Email.astro';
+import { site } from '@/data/site';
+import { contactGroups, telHref } from '@/data/contacts';
+
+const cards = [
+  { icon: 'phone', title: 'Call us', value: site.phone, href: site.phoneHref, note: 'General enquiries' },
+  { icon: 'mail', title: 'Email us', value: site.email, href: `mailto:${site.email}`, note: 'We reply as soon as possible' },
+  { icon: 'map-pin', title: 'Visit us', value: 'Qurtabah District, Al Khobar', href: site.address.mapsLink, note: 'Get directions', external: true },
+  { icon: 'graduation-cap', title: 'Careers', value: site.careersEmail, href: `mailto:${site.careersEmail}`, note: 'Email your CV to join our team' },
+];
+
+const topics = ['Admissions enquiry', 'Book a school visit', 'Fees & payments', 'Transport', 'General question'];
+const grades = ['Kindergarten', 'Primary School', 'Middle School', 'High School'];
+const keyContacts = contactGroups.find((g) => g.id === 'admissions')?.people ?? [];
+---
+
+<BaseLayout title="Contact Us" description="Contact New World International School in Al Khobar: phone, email, address, map and key contacts for admissions, accounts and transport.">
+  <PageHero
+    title="Contact *us*"
+    eyebrow="We’re here to help"
+    lead="Questions about admissions, fees, transport or anything else? Call, email or send us a message, and we’ll get back to you."
+    size="compact"
+  />
+
+  <!-- Contact cards, overlapping the hero edge -->
+  <section class="relative z-10 -mt-10 sm:-mt-12">
+    <ul class="shell grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+      {
+        cards.map((c) => (
+          <li>
+            <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined} class="card contact-card group h-full">
+              <span class="icon-badge mb-5">
+                <Icon name={c.icon} />
+              </span>
+              <span class="text-xs font-bold tracking-[0.12em] text-muted uppercase">{c.title}</span>
+              <strong class="mt-1 break-words text-blue-900">{c.value.includes('@') ? <Email address={c.value} /> : c.value}</strong>
+              <span class="link-arrow mt-3 text-[0.875rem]">
+                <span class="link">{c.note}</span> <Icon name={c.external ? 'external-link' : 'arrow-right'} size={16} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Form + map -->
+  <section class="section" id="visit">
+    <div class="shell grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <div class="rounded-[1.75rem] border border-line bg-white p-6 shadow-soft sm:p-10" data-reveal>
+        <p class="eyebrow">Send a message</p>
+        <h2 class="h2 mt-4" data-split>Enquire or <em class="accent">book a visit</em></h2>
+        <p class="mt-4 text-muted">
+          Fill in the form and it will open in your email app, addressed to our school office. Prefer to talk? <a href={site.phoneHref}>Call {site.phone}</a>.
+        </p>
+        <form class="mt-8 grid gap-5" data-mailto-form={site.email} novalidate>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="field">
+              <span>Parent name *</span>
+              <input name="name" type="text" autocomplete="name" required class="input" />
+            </label>
+            <label class="field">
+              <span>Email *</span>
+              <input name="email" type="email" autocomplete="email" required class="input" />
+            </label>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="field">
+              <span>Phone</span>
+              <input name="phone" type="tel" autocomplete="tel" inputmode="tel" class="input" />
+            </label>
+            <label class="field">
+              <span>Topic *</span>
+              <select name="topic" required class="input">
+                {topics.map((t) => <option>{t}</option>)}
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Grade of interest</span>
+            <select name="grade" class="input">
+              <option value="">Select a grade (optional)</option>
+              {grades.map((g) => <option>{g}</option>)}
+            </select>
+          </label>
+          <label class="field">
+            <span>Message *</span>
+            <textarea name="message" rows="5" required placeholder="Tell us about your child and how we can help" class="input"></textarea>
+          </label>
+          <div class="flex flex-wrap items-center gap-4">
+            <button type="submit" class="btn btn-lg">Send message <Icon name="arrow-right" /></button>
+            <p class="flex items-center gap-2 text-[0.9375rem] font-semibold text-[#157a47]" data-form-note hidden>
+              <Icon name="circle-check" size={18} /> Your email app should now be open with your message ready to send.
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <div class="grid content-start gap-5">
+        <div class="orbit min-h-[22rem] border border-line lg:min-h-[28rem]" data-reveal="clip">
+          <iframe
+            src={site.address.mapsEmbed}
+            title="Map showing New World International School in Al Khobar"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+            class="size-full min-h-[22rem] border-0 lg:min-h-[28rem]"></iframe>
+        </div>
+        <div class="on-blue flex gap-4 rounded-card bg-blue-900 p-6" data-reveal>
+          <Icon name="map-pin" size={24} class="flex-none text-sky-300" />
+          <address class="grid text-[0.9375rem] not-italic">
+            <strong class="text-white">New World International School</strong>
+            {site.address.lines.map((l) => <span>{l}</span>)}
+            <a href={site.address.mapsLink} target="_blank" rel="noopener" class="link-arrow mt-3 text-[0.875rem]">
+              <span class="link">Open in Google Maps</span> <Icon name="external-link" size={16} />
+            </a>
+          </address>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key contacts -->
+  <section class="section bg-blue-50">
+    <div class="shell">
+      <SectionHeading eyebrow="Key contacts" title="Admissions, accounts *and transport*" lead="The people families contact most often. For everyone else, use the staff directory.">
+        <a slot="action" href={url('/staff/#directory')} class="btn btn-outline"><Icon name="users-round" /> Full staff directory</a>
+      </SectionHeading>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        {
+          keyContacts.map((p) => (
+            <li class="flex h-full flex-col rounded-card border border-line bg-white p-6 shadow-soft-sm">
+              <span class="grid size-14 place-items-center rounded-full bg-blue-700 font-display text-lg font-bold text-white ring-4 ring-blue-50" aria-hidden="true">
+                {initials(p.name)}
+              </span>
+              <strong class="mt-4 block text-blue-900">{p.name}</strong>
+              <span class="text-[0.875rem] text-muted">{p.role}</span>
+              <div class="mt-4 grid gap-1.5 text-[0.875rem] font-semibold">
+                {p.phone && (
+                  <a href={telHref(p.phone)} class="inline-flex items-center gap-2 no-underline">
+                    <Icon name="phone" size={15} /> <span class="link">{p.phone}</span>
+                  </a>
+                )}
+                {p.email && (
+                  <a href={`mailto:${p.email}`} class="inline-flex min-w-0 items-center gap-2 no-underline">
+                    <Icon name="mail" size={15} class="flex-none" />
+                    <span class="link break-all">
+                      <Email address={p.email} />
+                    </span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  @layer components {
+    /* Stronger resting shadow where the cards overlap the blue hero. */
+    .contact-card {
+      box-shadow: var(--shadow-soft);
+    }
+  }
+</style>

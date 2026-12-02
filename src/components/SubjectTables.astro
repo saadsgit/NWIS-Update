@@ -1,0 +1,55 @@
+---
+import { subjectGroups } from '@/data/subjects';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'subjects' } = Astro.props;
+---
+
+<div class="grid gap-5" data-tabs>
+  <div class="tablist" role="tablist" aria-label="Qualification level">
+    {
+      subjectGroups.map((g, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${i}`}
+          aria-controls={`${id}-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {g.level}
+        </button>
+      ))
+    }
+  </div>
+  {
+    subjectGroups.map((g, i) => (
+      <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0} tabindex="0">
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">{g.level} subjects and Cambridge syllabus codes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Subject</th>
+                <th scope="col">Syllabus code</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.subjects.map((s) => (
+                <tr>
+                  <td class="font-semibold text-blue-900">{s.name}</td>
+                  <td>
+                    <code class="rounded-md bg-blue-50 px-2 py-1 font-mono text-[0.85em] font-semibold text-blue-800">{s.code}</code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ))
+  }
+</div>

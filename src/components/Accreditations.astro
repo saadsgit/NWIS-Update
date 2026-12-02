@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import cognia from '@/assets/brand/cognia.png';
+import cambridge from '@/assets/brand/cambridge.png';
+import pearson from '@/assets/brand/pearson.png';
+import { site } from '@/data/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<section aria-label="Accreditation and examination boards" class:list={['border-y border-line bg-white', className]}>
+  <div class="shell flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-8">
+    <p class="text-xs font-bold tracking-[0.14em] text-muted uppercase" data-reveal="fade">Accredited &amp; recognised by</p>
+    <ul class="flex flex-wrap items-center gap-x-[clamp(1.75rem,4vw,3.5rem)] gap-y-6" data-stagger>
+      <li>
+        <Image src={cognia} alt="Cognia accredited" height={60} width={60} class="logo-mark h-[60px] w-auto" />
+      </li>
+      <li>
+        <Image src={cambridge} alt="Cambridge Assessment International Education" height={48} width={168} class="logo-mark h-12 w-auto" />
+      </li>
+      <li>
+        <Image src={pearson} alt="Pearson Edexcel" height={52} width={122} class="logo-mark h-[52px] w-auto" />
+      </li>
+      <li class="flex items-center gap-2.5 rounded-xl bg-blue-50 px-4 py-2.5 text-[0.8125rem] leading-snug text-blue-700">
+        <Icon name="shield-check" size={22} />
+        <span class="text-ink/75"><strong class="block text-blue-900">Ministry of Education</strong> Licence no. {site.licence}</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    .logo-mark {
+      filter: grayscale(1) contrast(1.1);
+      opacity: 0.75;
+      transition:
+        filter 0.4s,
+        opacity 0.4s,
+        transform 0.5s var(--ease-out);
+    }
+
+    .logo-mark:hover {
+      filter: none;
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
+</style>

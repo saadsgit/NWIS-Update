@@ -1,0 +1,55 @@
+---
+/**
+ * Inline SVG icon. Uses Lucide (ISC) for UI icons and Simple Icons (CC0)
+ * for brand marks. Icons are read at build time, so no icon JS ships to the browser.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { siFacebook, siInstagram, siWhatsapp } from 'simple-icons';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { name, size = 24, class: className, label } = Astro.props;
+
+const brands: Record<string, string> = {
+  facebook: siFacebook.path,
+  instagram: siInstagram.path,
+  whatsapp: siWhatsapp.path,
+};
+
+const cache: Map<string, string> = ((globalThis as any).__nwisIconCache ??= new Map());
+
+function lucide(iconName: string): string {
+  if (cache.has(iconName)) return cache.get(iconName)!;
+  const file = path.join(process.cwd(), 'node_modules', 'lucide-static', 'icons', `${iconName}.svg`);
+  const raw = fs.readFileSync(file, 'utf8');
+  const inner = raw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim();
+  cache.set(iconName, inner);
+  return inner;
+}
+
+const isBrand = name in brands;
+const inner = isBrand ? `<path d="${brands[name]}"/>` : lucide(name);
+const a11y = label ? ({ role: 'img', 'aria-label': label } as const) : ({ 'aria-hidden': 'true' } as const);
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={isBrand ? 'currentColor' : 'none'}
+  stroke={isBrand ? 'none' : 'currentColor'}
+  stroke-width={isBrand ? undefined : 2}
+  stroke-linecap={isBrand ? undefined : 'round'}
+  stroke-linejoin={isBrand ? undefined : 'round'}
+  class:list={['icon', `icon-${name}`, className]}
+  focusable="false"
+  {...a11y}
+  set:html={inner}
+/>

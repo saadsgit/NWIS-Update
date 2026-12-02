@@ -1,0 +1,70 @@
+---
+/**
+ * The next few dates from the school calendar. The list is rendered at build
+ * time from the build date; ui.ts re-checks against today's date in Riyadh so
+ * dates that have passed since the last deploy drop off.
+ */
+import { url } from '@/utils/url';
+import Icon from './Icon.astro';
+import { calendarEvents, categories, type EventCategory } from '@/data/calendar';
+import { dayOfMonth, eventEnd, monthShort, parseDay, rangeLabel, todayInRiyadh } from '@/utils/dates';
+
+interface Props {
+  limit?: number;
+  only?: EventCategory[];
+  tone?: 'light' | 'tint';
+}
+
+const { limit = 4, only, tone = 'light' } = Astro.props;
+const today = todayInRiyadh();
+const events = calendarEvents.filter((e) => eventEnd(e) >= today && (!only || only.includes(e.category)));
+---
+
+<div>
+  <ol class="grid gap-3" data-upcoming={limit}>
+    {
+      events.map((e, i) => (
+        <li data-event data-start={e.start} data-end={eventEnd(e)} hidden={i >= limit}>
+          <a
+            href={url(`/calendar/#${e.id}`)}
+            class:list={[
+              'group lift flex items-center gap-4 rounded-2xl border border-line p-3.5 pr-5 no-underline',
+              tone === 'tint' ? 'bg-blue-50/60' : 'bg-white',
+            ]}
+          >
+            <span class="date-chip grid w-16 flex-none place-items-center rounded-xl bg-blue-700 py-2 text-white transition-colors duration-300 group-hover:bg-blue-900">
+              <span class="text-[0.6875rem] font-bold tracking-[0.14em] uppercase opacity-80">{monthShort(parseDay(e.start).getUTCMonth())}</span>
+              <span class="font-display text-2xl leading-none font-bold tabular-nums">{dayOfMonth(e.start)}</span>
+            </span>
+            <span class="min-w-0 flex-1">
+              <strong class="block leading-snug text-blue-900">{e.title}</strong>
+              <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-[0.8125rem] text-muted">
+                <span>{rangeLabel(e)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{categories[e.category].label}</span>
+                <span class="next-badge hidden rounded-full bg-sun/25 px-2 py-0.5 text-[0.6875rem] font-bold tracking-wide text-blue-950 uppercase">Next up</span>
+              </span>
+            </span>
+            <Icon name="arrow-right" size={18} class="flex-none text-blue-700 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="rounded-2xl border border-dashed border-blue-200 p-5 text-center text-[0.9375rem] text-muted" data-upcoming-empty hidden={events.length > 0}>
+    No upcoming dates are listed yet. <a href={url('/calendar/')}>See the full calendar</a>.
+  </p>
+</div>
+
+<style>
+  @layer components {
+    :global(.is-next) .next-badge,
+    :global(.is-now) .next-badge {
+      display: inline-block;
+    }
+
+    :global(.is-now) .next-badge::after {
+      content: ' · now';
+    }
+  }
+</style>

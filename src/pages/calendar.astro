@@ -1,0 +1,506 @@
+---
+import { url } from '@/utils/url';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import { calendarEvents, categories, schoolYear, yearBreaks, type CalendarEvent, type EventCategory } from '@/data/calendar';
+import {
+  coversDay,
+  dayOfMonth,
+  durationDays,
+  eventEnd,
+  googleCalendarUrl,
+  longRangeLabel,
+  monthGrid,
+  monthKey,
+  monthLabel,
+  monthShort,
+  monthsBetween,
+  parseDay,
+  todayInRiyadh,
+  weekdayShort,
+} from '@/utils/dates';
+
+const today = todayInRiyadh();
+const pageUrl = new URL(url('/calendar/'), Astro.site).toString();
+const icsHref = url('/calendar.ics');
+const icsAbsolute = new URL(icsHref, Astro.site);
+const webcal = `webcal://${icsAbsolute.host}${icsAbsolute.pathname}`;
+const googleSubscribe = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
+
+// Agenda: events grouped by the month they start in.
+const agendaMonths = [...new Set(calendarEvents.map((e) => monthKey(e.start)))];
+const byMonth = (key: string) => calendarEvents.filter((e) => monthKey(e.start) === key);
+
+// Month grid: every month from the first to the last event.
+const gridMonths = monthsBetween(calendarEvents[0].start, eventEnd(calendarEvents[calendarEvents.length - 1]));
+const eventsOn = (day: string) => calendarEvents.filter((e) => coversDay(e, day));
+const weekdays = [
+  ['Sun', 'Sunday'],
+  ['Mon', 'Monday'],
+  ['Tue', 'Tuesday'],
+  ['Wed', 'Wednesday'],
+  ['Thu', 'Thursday'],
+  ['Fri', 'Friday'],
+  ['Sat', 'Saturday'],
+];
+
+// Year strip: position of each holiday block within the school year.
+const yearStart = parseDay(schoolYear.start).getTime();
+const yearSpan = parseDay(schoolYear.end).getTime() - yearStart;
+const pct = (day: string) => ((parseDay(day).getTime() - yearStart) / yearSpan) * 100;
+// Month labels under the strip; drop any label that would sit too close to the previous one
+// (the year starts late in August, so "Aug" and "Sep" would overlap).
+const stripMonths = monthsBetween(schoolYear.start, schoolYear.end)
+  .map((key) => ({ key, label: monthShort(Number(key.slice(5, 7)) - 1), left: Math.max(0, pct(`${key}-01`)) }))
+  .filter((m, i, all) => i === all.length - 1 || all[i + 1].left - m.left >= 5);
+
+const usedCategories = (Object.keys(categories) as EventCategory[]).filter((c) => calendarEvents.some((e) => e.category === c));
+const count = (c: EventCategory) => calendarEvents.filter((e) => e.category === c).length;
+
+const statusAtBuild = (e: CalendarEvent) => (eventEnd(e) < today ? 'is-past' : '');
+const details = (e: CalendarEvent) => [e.note, `More dates: ${pageUrl}`].filter(Boolean).join('\n\n');
+---
+
+<BaseLayout title="School Calendar" description={`Term dates, holidays and exam dates for the ${schoolYear.label} school year at New World International School, Al Khobar. Subscribe to keep them in your own calendar.`}>
+  <PageHero
+    title={`School calendar *${schoolYear.label}*`}
+    eyebrow={`News & Events · ${schoolYear.hijri}`}
+    lead="Term dates, holidays and exam dates for the school year. Subscribe once and the dates appear in your own calendar app."
+    crumbs={[{ label: 'News & Events', href: url('/news/') }]}
+  >
+    <div class="flex flex-wrap items-center gap-3">
+      <a href={webcal} class="btn btn-white btn-lg"><Icon name="calendar-plus" /> Subscribe</a>
+      <a href={icsHref} class="btn btn-ghost btn-lg" download="nwis-calendar-2026-2027.ics" data-astro-prefetch="false"><Icon name="download" /> Download .ics</a>
+      <a href={googleSubscribe} target="_blank" rel="noopener" class="link ml-1 text-[0.9375rem] font-semibold text-white/85 no-underline hover:text-white">Add to Google Calendar</a>
+    </div>
+  </PageHero>
+
+  <div data-calendar>
+    <!-- Year strip -->
+    <section class="border-b border-line bg-white py-10" aria-labelledby="year-title">
+      <div class="shell">
+        <div class="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="year-title" class="font-display text-xl font-semibold">The school year at a glance</h2>
+          <p class="text-[0.9375rem] text-muted">
+            {longRangeLabel({ id: 'year', title: '', category: 'term', start: schoolYear.start, end: schoolYear.end })}
+          </p>
+        </div>
+        <div class="relative" aria-hidden="true">
+          <div class="relative h-12 overflow-hidden rounded-full bg-blue-700" data-year-strip data-start={schoolYear.start} data-end={schoolYear.end} data-reveal="fade">
+            {
+              yearBreaks.map((b) => (
+                <span
+                  class="absolute inset-y-1.5 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-white)_0_6px,var(--color-blue-100)_6px_12px)]"
+                  style={`left: ${pct(b.start).toFixed(2)}%; width: max(6px, ${(pct(eventEnd(b)) - pct(b.start)).toFixed(2)}%)`}
+                  title={`${b.title}`}
+                />
+              ))
+            }
+            <span class="absolute inset-y-0 z-10 w-1 -translate-x-1/2 rounded-full bg-sun shadow-[0_0_0_3px_rgb(255_204_0/0.35)]" data-today-marker hidden></span>
+          </div>
+          <div class="relative mt-2 h-5 text-[0.75rem] font-semibold tracking-wide text-muted uppercase">
+            {stripMonths.map((m) => <span class="absolute -translate-x-0" style={`left: ${m.left.toFixed(2)}%`}>{m.label}</span>)}
+          </div>
+        </div>
+        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[0.8125rem] text-muted">
+          <li class="flex items-center gap-2"><span class="h-3 w-6 rounded-full bg-blue-700"></span> School days</li>
+          <li class="flex items-center gap-2"><span class="h-3 w-6 rounded-full border border-blue-200 bg-[repeating-linear-gradient(135deg,var(--color-white)_0_4px,var(--color-blue-100)_4px_8px)]"></span> Holidays</li>
+          <li class="flex items-center gap-2"><span class="h-3 w-1 rounded-full bg-sun"></span> Today</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Grid + agenda -->
+    <section class="section bg-blue-50">
+      <div class="shell grid items-start gap-10 lg:grid-cols-[22rem_1fr] lg:gap-14 xl:grid-cols-[24rem_1fr]">
+        <aside class="grid gap-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
+          <div class="rounded-card border border-line bg-white p-5 shadow-soft-sm" data-cal-grid hidden>
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <button type="button" class="icon-btn size-10!" data-cal-prev aria-label="Previous month"><Icon name="chevron-left" size={20} /></button>
+              <p class="font-display text-lg font-semibold text-blue-900" data-cal-label aria-live="polite">{monthLabel(gridMonths[0])}</p>
+              <button type="button" class="icon-btn size-10!" data-cal-next aria-label="Next month"><Icon name="chevron-right" size={20} /></button>
+            </div>
+            {
+              gridMonths.map((key, i) => (
+                <table class="cal-month w-full table-fixed border-collapse text-center" data-cal-month={key} data-cal-label={monthLabel(key)} hidden={i !== 0}>
+                  <caption class="sr-only">{monthLabel(key)}</caption>
+                  <thead>
+                    <tr>
+                      {weekdays.map(([short, full], d) => (
+                        <th scope="col" abbr={full} class:list={['pb-2 text-[0.6875rem] font-bold tracking-wider uppercase', d >= 5 ? 'text-muted/60' : 'text-muted']}>
+                          {short.slice(0, 2)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {monthGrid(key).map((week) => (
+                      <tr>
+                        {week.map((day, d) => {
+                          if (!day) return <td />;
+                          const evs = eventsOn(day);
+                          const cats = [...new Set(evs.map((e) => e.category))];
+                          const holiday = evs.some((e) => e.category === 'holiday' && e.end);
+                          return (
+                            <td data-date={day} class:list={['cal-day', { 'is-holiday': holiday, 'is-weekend': d >= 5 }]}>
+                              {evs.length ? (
+                                <a href={`#${evs[0].id}`} class="cal-cell has-event" aria-label={`${dayOfMonth(day)} ${monthLabel(key)}: ${evs.map((e) => e.title).join(', ')}`}>
+                                  <span>{dayOfMonth(day)}</span>
+                                  <span class="cal-dots" aria-hidden="true">
+                                    {cats.map((c) => (
+                                      <i class={`dot-${c}`} />
+                                    ))}
+                                  </span>
+                                </a>
+                              ) : (
+                                <span class="cal-cell">{dayOfMonth(day)}</span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ))
+            }
+            <p class="mt-3 text-[0.75rem] text-muted">Fridays and Saturdays are the weekend. Pick a highlighted day to see its details.</p>
+          </div>
+
+          <div class="rounded-card border border-line bg-white p-5 shadow-soft-sm">
+            <p class="mb-3 text-[0.8125rem] font-bold tracking-[0.12em] text-muted uppercase" id="filter-label">Show</p>
+            <div class="flex flex-wrap gap-2" data-filter="agenda" role="group" aria-labelledby="filter-label">
+              <button type="button" class="chip" data-filter-value="all" aria-pressed="true">All dates <span class="chip-count">{calendarEvents.length}</span></button>
+              {
+                usedCategories.map((c) => (
+                  <button type="button" class="chip" data-filter-value={c} aria-pressed="false">
+                    <span class:list={['size-2.5 rounded-full', `dot-${c}`]} aria-hidden="true" />
+                    {categories[c].plural}
+                    <span class="chip-count">{count(c)}</span>
+                  </button>
+                ))
+              }
+            </div>
+            <p class="mt-4 text-[0.8125rem] text-muted" aria-live="polite"><strong class="text-blue-900" data-filter-count="agenda">{calendarEvents.length}</strong> dates shown</p>
+          </div>
+        </aside>
+
+        <div id="agenda" class="grid gap-12">
+          {
+            agendaMonths.map((key) => (
+              <section aria-labelledby={`m-${key}`} data-filter-group>
+                <h2 id={`m-${key}`} class="mb-4 flex items-center gap-3 font-display text-2xl font-semibold" data-reveal>
+                  {monthLabel(key)}
+                  <span class="h-px flex-1 bg-blue-200" aria-hidden="true" />
+                </h2>
+                <ol class="grid gap-3">
+                  {byMonth(key).map((e) => (
+                    <li
+                      id={e.id}
+                      class:list={['agenda-item group', statusAtBuild(e)]}
+                      data-event
+                      data-start={e.start}
+                      data-end={eventEnd(e)}
+                      data-filter-item={e.category}
+                      data-reveal
+                    >
+                      <div class:list={['agenda-date', `cat-${e.category}`]}>
+                        <span class="text-[0.6875rem] font-bold tracking-[0.14em] uppercase opacity-80">{weekdayShort(e.start)}</span>
+                        <span class="font-display text-3xl leading-none font-bold tabular-nums">{dayOfMonth(e.start)}</span>
+                        <span class="text-[0.6875rem] font-bold tracking-[0.14em] uppercase opacity-80">{monthShort(parseDay(e.start).getUTCMonth())}</span>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class:list={['tag', `tag-${e.category}`]}>
+                            <Icon name={categories[e.category].icon} size={13} />
+                            {categories[e.category].label}
+                          </span>
+                          <span class="status-badge" />
+                        </div>
+                        <h3 class="mt-2 text-lg leading-snug">{e.title}</h3>
+                        <p class="mt-0.5 text-[0.9375rem] font-semibold text-blue-700">
+                          {longRangeLabel(e)}
+                          {e.end && <span class="font-normal text-muted"> · {durationDays(e)} days</span>}
+                        </p>
+                        {e.note && <p class="mt-1.5 text-[0.9375rem] text-muted">{e.note}</p>}
+                      </div>
+                      <div class="agenda-actions">
+                        <a href={googleCalendarUrl(e, details(e))} target="_blank" rel="noopener" class="add-btn" aria-label={`Add ${e.title} to Google Calendar`}>
+                          <Icon name="calendar-plus" size={16} /> Google
+                        </a>
+                        <a href={url(`/calendar/${e.id}.ics`)} download={`nwis-${e.id}.ics`} class="add-btn" data-astro-prefetch="false" aria-label={`Download ${e.title} as a calendar file`}>
+                          <Icon name="download" size={16} /> .ics
+                        </a>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))
+          }
+
+          <div class="rounded-card border border-dashed border-blue-200 bg-white/60 p-6 text-[0.9375rem] text-muted" data-reveal>
+            <p class="flex items-start gap-3">
+              <Icon name="info" size={20} class="mt-0.5 flex-none text-blue-700" />
+              <span>
+                Holiday dates follow the Ministry of Education calendar for {schoolYear.hijri}. Exam dates are set by Cambridge International. Dates linked to the Islamic calendar can shift with the moon sighting; the school confirms any change by letter and on the parent portal.
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <CtaBanner
+    eyebrow="Questions about dates?"
+    title="Talk to the *school office*"
+    text="For exam registration, attendance or holiday arrangements, the office is happy to help. Admissions for the new school year are open too."
+  />
+</BaseLayout>
+
+<style>
+  @layer components {
+    /* ---------- Category colours (all within the blue family) ---------- */
+    .dot-term {
+      background: var(--color-blue-700);
+    }
+
+    .dot-holiday {
+      background: var(--color-sky-400);
+    }
+
+    .dot-exam {
+      background: var(--color-blue-950);
+    }
+
+    .dot-event {
+      background: var(--color-blue-400);
+    }
+
+    .tag-holiday {
+      background: var(--color-sky-100);
+      color: #075985;
+    }
+
+    .tag-exam {
+      background: var(--color-blue-900);
+      color: var(--color-white);
+    }
+
+    /* ---------- Month grid ---------- */
+    .cal-day {
+      padding: 2px;
+    }
+
+    .cal-cell {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 2.6rem;
+      border-radius: 0.65rem;
+      color: var(--color-ink);
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+    }
+
+    .is-weekend .cal-cell {
+      color: color-mix(in srgb, var(--color-muted) 70%, white);
+    }
+
+    .is-holiday .cal-cell {
+      background: var(--color-sky-100);
+    }
+
+    a.cal-cell {
+      color: var(--color-blue-900);
+      transition:
+        background-color 0.2s,
+        color 0.2s,
+        scale 0.2s var(--ease-out);
+    }
+
+    a.cal-cell:hover {
+      background: var(--color-blue-700);
+      color: var(--color-white);
+      scale: 1.06;
+    }
+
+    .cal-dots {
+      position: absolute;
+      bottom: 0.3rem;
+      left: 50%;
+      display: flex;
+      gap: 2px;
+      translate: -50% 0;
+    }
+
+    .cal-dots i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    a.cal-cell:hover .cal-dots i {
+      background: var(--color-white);
+    }
+
+    .cal-day:global(.is-today) .cal-cell {
+      box-shadow: inset 0 0 0 2px var(--color-sun);
+      font-weight: 800;
+    }
+
+    /* ---------- Agenda ---------- */
+    .agenda-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: 1rem 1.1rem;
+      padding: 1.1rem;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-card);
+      background: var(--color-white);
+      scroll-margin-top: calc(var(--header-h) + 1.5rem);
+      transition:
+        border-color 0.25s,
+        box-shadow 0.35s var(--ease-out);
+    }
+
+    /* Only transition opacity once GSAP has finished revealing the item. */
+    .agenda-item:global(.is-revealed),
+    :global(html:not(.js)) .agenda-item {
+      transition:
+        border-color 0.25s,
+        box-shadow 0.35s var(--ease-out),
+        opacity 0.3s;
+    }
+
+    /* Add-to-calendar buttons: their own row on phones, a column on the right from 640px. */
+    .agenda-actions {
+      display: flex;
+      grid-column: 1 / -1;
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .agenda-item {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 1.1rem 1.25rem;
+        padding: 1.25rem 1.4rem;
+      }
+
+      .agenda-actions {
+        grid-column: auto;
+        flex-direction: column;
+      }
+    }
+
+    .agenda-item:hover {
+      border-color: var(--color-blue-200);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .agenda-date {
+      display: grid;
+      place-items: center;
+      gap: 0.15rem;
+      width: 4.5rem;
+      flex: none;
+      padding: 0.7rem 0;
+      border-radius: 0.9rem;
+      background: var(--color-blue-700);
+      color: var(--color-white);
+    }
+
+    .agenda-date.cat-holiday {
+      background: var(--color-sky-100);
+      color: #075985;
+    }
+
+    .agenda-date.cat-exam {
+      background: var(--color-blue-900);
+    }
+
+    .add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 2.25rem;
+      padding: 0.35rem 0.8rem;
+      border: 1px solid var(--color-line);
+      border-radius: 999px;
+      color: var(--color-blue-700);
+      font-size: 0.8125rem;
+      font-weight: 650;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+    }
+
+    .add-btn:hover {
+      border-color: var(--color-blue-700);
+      background: var(--color-blue-700);
+      color: var(--color-white);
+    }
+
+    .agenda-item:global(.is-past) {
+      opacity: 0.55;
+    }
+
+    .agenda-item:global(.is-past):hover {
+      opacity: 1;
+    }
+
+    .agenda-item:global(.is-past) .status-badge::after {
+      content: 'Past';
+      color: var(--color-muted);
+    }
+
+    .agenda-item:global(.is-next),
+    .agenda-item:global(.is-now) {
+      border-color: var(--color-blue-700);
+      box-shadow: 0 0 0 3px var(--color-blue-100);
+    }
+
+    .agenda-item:global(.is-next) .status-badge::after {
+      content: 'Next up';
+    }
+
+    .agenda-item:global(.is-now) .status-badge::after {
+      content: 'Happening now';
+    }
+
+    .agenda-item:global(:is(.is-next, .is-now)) .status-badge {
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgb(255 204 0 / 0.3);
+      color: var(--color-blue-950);
+    }
+
+    .status-badge {
+      font-size: 0.6875rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .agenda-item:global(.is-flash) {
+      animation: flash 1.6s var(--ease-out);
+    }
+
+    @keyframes flash {
+      0%,
+      30% {
+        box-shadow: 0 0 0 4px var(--color-sun);
+      }
+    }
+  }
+</style>

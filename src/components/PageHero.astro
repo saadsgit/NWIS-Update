@@ -1,0 +1,112 @@
+---
+/**
+ * Blue page hero used by every inner page: breadcrumbs, eyebrow, split
+ * headline (mark one accent phrase with *asterisks*), lead, optional actions
+ * slot and an optional photo in the "orbit corner" frame.
+ */
+import { url } from '@/utils/url';
+import { accentParts, plainText } from '@/utils/text';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import GlobeLines from './GlobeLines.astro';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lead?: string;
+  image?: ImageMetadata;
+  imageAlt?: string;
+  /** CSS object-position for the photo, e.g. 'center 30%'. */
+  imagePosition?: string;
+  crumbs?: { label: string; href?: string }[];
+  /** Shared-element name so a card photo can morph into this hero. */
+  transitionName?: string;
+  size?: 'default' | 'compact';
+}
+
+const { title, eyebrow, lead, image, imageAlt = '', imagePosition = 'center', crumbs = [], transitionName, size = 'default' } = Astro.props;
+const parts = accentParts(title);
+const widths = image ? [640, 960, 1280].filter((w) => w <= image.width) : [];
+---
+
+<section class="on-blue relative isolate overflow-hidden bg-blue-700" data-hero>
+  <div
+    class="absolute inset-0 -z-20 bg-[radial-gradient(70rem_36rem_at_100%_0%,var(--color-blue-500),transparent_60%),radial-gradient(50rem_30rem_at_0%_100%,var(--color-blue-900),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="pointer-events-none absolute top-1/2 -right-56 -z-10 w-[52rem] -translate-y-1/2 text-white/15 lg:-right-24" aria-hidden="true" data-parallax="10">
+    <GlobeLines />
+  </div>
+
+  <div
+    class:list={[
+      'shell grid items-center gap-10',
+      size === 'compact' ? 'pt-14 pb-24 sm:pt-16 sm:pb-28' : 'py-14 sm:py-20 lg:py-24',
+      image && 'lg:grid-cols-[1.08fr_0.92fr] lg:gap-16',
+    ]}
+  >
+    <div>
+      <nav aria-label="Breadcrumb">
+        <ol class="flex flex-wrap items-center gap-1.5 text-[0.8125rem] font-semibold text-white/70">
+          <li><a href={url('/')} class="link text-white/80 no-underline hover:text-white">Home</a></li>
+          {
+            crumbs.map((c) => (
+              <li class="inline-flex items-center gap-1.5">
+                <Icon name="chevron-right" size={14} class="opacity-60" />
+                {c.href ? (
+                  <a href={c.href} class="link text-white/80 no-underline hover:text-white">
+                    {c.label}
+                  </a>
+                ) : (
+                  <span>{c.label}</span>
+                )}
+              </li>
+            ))
+          }
+          <li class="inline-flex items-center gap-1.5" aria-current="page">
+            <Icon name="chevron-right" size={14} class="opacity-60" />
+            <span class="text-sky-200">{plainText(title)}</span>
+          </li>
+        </ol>
+      </nav>
+
+      {eyebrow && <p class="eyebrow mt-8" data-hero-fade>{eyebrow}</p>}
+      <h1 class:list={['h1 max-w-[15ch] text-white', eyebrow ? 'mt-4' : 'mt-8']} data-split="hero">
+        {parts.map((p) => (p.accent ? <em class="accent">{p.text}</em> : p.text))}
+      </h1>
+      {lead && <p class="lead mt-6 max-w-[54ch]" data-hero-fade>{lead}</p>}
+      {
+        Astro.slots.has('default') && (
+          <div class="mt-8" data-hero-fade>
+            <slot />
+          </div>
+        )
+      }
+    </div>
+
+    {
+      image && (
+        <div class="relative" data-parallax="6">
+          <div
+            class="orbit relative aspect-[4/3] shadow-[0_40px_80px_-30px_rgb(5_10_61/0.7)] lg:aspect-[5/4.4]"
+            data-hero-media
+            style={transitionName ? `view-transition-name: ${transitionName}` : undefined}
+          >
+            <Image
+              src={image}
+              alt={imageAlt}
+              widths={widths}
+              sizes="(min-width: 1024px) 44vw, 92vw"
+              loading="eager"
+              fetchpriority="high"
+              style={`object-position: ${imagePosition}`}
+            />
+          </div>
+          <span class="absolute -bottom-3 -left-3 -z-10 size-24 rounded-full border border-white/25 sm:size-32" aria-hidden="true" />
+        </div>
+      )
+    }
+  </div>
+</section>

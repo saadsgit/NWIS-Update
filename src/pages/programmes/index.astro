@@ -1,0 +1,129 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import { programmes } from '@/data/programmes';
+import hero from '@/assets/photos/primary-abacus.jpg';
+
+const pathway = [
+  { stage: 'Kindergarten', detail: 'KG 1 – KG 3', note: 'Play-based British early years' },
+  { stage: 'Primary', detail: 'Cambridge Primary', note: 'Primary Checkpoint in Grade 6' },
+  { stage: 'Middle', detail: 'Ages 11 – 14', note: 'Secondary Checkpoint in Grade 7/8' },
+  { stage: 'High School', detail: 'IGCSE, AS & A Level', note: 'Plus High School Diploma' },
+];
+---
+
+<BaseLayout title="Our Programmes" description="Kindergarten, Primary, Middle and High School programmes at New World International School, following the British curriculum and the Cambridge Pathway.">
+  <PageHero
+    title="Our *programmes*"
+    eyebrow="Academics"
+    lead="A British curriculum on the Cambridge Pathway, with each stage building seamlessly on the one before."
+    image={hero}
+    imageAlt="A primary student smiling beside a colourful abacus"
+  />
+
+  <section class="section">
+    <div class="shell">
+      <SectionHeading
+        align="center"
+        eyebrow="The Cambridge Pathway"
+        title="One clear journey, *four stages*"
+        lead="Learners can join at any stage. Each one builds on the learner’s development from the previous stage or from other educational systems."
+      />
+
+      <ol class="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-journey="x">
+        <span class="absolute top-7 right-[12.5%] left-[12.5%] hidden h-0.5 bg-[repeating-linear-gradient(90deg,var(--color-blue-200)_0_8px,transparent_8px_14px)] lg:block" aria-hidden="true"></span>
+        <span class="absolute top-7 right-[12.5%] left-[12.5%] hidden h-0.5 origin-left bg-blue-700 lg:block" aria-hidden="true" data-journey-fill></span>
+        {
+          pathway.map((p, i) => (
+            <li class="relative flex flex-col items-center text-center" data-journey-step data-journey-at={i / 3}>
+              <span class="pathway-dot mb-5">{i + 1}</span>
+              <strong class="font-display text-xl text-blue-900">{p.stage}</strong>
+              <span class="mt-1 text-[0.9375rem] font-semibold text-blue-700">{p.detail}</span>
+              <span class="mt-0.5 text-[0.9375rem] text-muted">{p.note}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50">
+    <div class="shell grid gap-6">
+      {
+        programmes.map((p, i) => (
+          <article class="group grid items-center gap-8 rounded-[2rem] border border-line bg-white p-4 shadow-soft-sm sm:p-5 lg:grid-cols-2 lg:gap-14" data-reveal>
+            <a
+              href={url(`/programmes/${p.slug}/`)}
+              class:list={['relative block aspect-[4/3] overflow-hidden bg-blue-100', i % 2 ? 'orbit-alt lg:order-2' : 'orbit']}
+              tabindex="-1"
+              aria-hidden="true"
+              style={`view-transition-name: programme-${p.slug}`}
+            >
+              <Image src={p.card} alt="" widths={[400, 560].filter((w) => w <= p.card.width)} sizes="(min-width: 1024px) 40vw, 92vw" class="zoom-img size-full object-cover" />
+            </a>
+            <div class="p-2 sm:p-4 lg:p-6">
+              <span class="tag">{p.stage}</span>
+              <h2 class="h2 mt-4">{p.title}</h2>
+              <p class="lead mt-3">{p.summary}</p>
+              <ul class="check-list mt-6 mb-8 text-ink/85">
+                {p.highlights.slice(0, 3).map((h) => (
+                  <li>{h.title}</li>
+                ))}
+              </ul>
+              <a href={url(`/programmes/${p.slug}/`)} class="btn">
+                Explore {p.title} <Icon name="arrow-right" />
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell grid gap-5 md:grid-cols-2" data-stagger>
+      <a href={url('/external-exams/')} class="card group spotlight" data-spotlight>
+        <span class="icon-badge mb-6"><Icon name="clipboard-check" /></span>
+        <h3>External examinations</h3>
+        <p>Cambridge Checkpoint, IGCSE, AS &amp; A Level: what students take, when, and how we prepare them.</p>
+        <span class="link-arrow mt-5"><span class="link">View the exam guide</span> <Icon name="arrow-right" /></span>
+      </a>
+      <a href={url('/teaching-learning/')} class="card group spotlight" data-spotlight>
+        <span class="icon-badge mb-6"><Icon name="monitor-smartphone" /></span>
+        <h3>Teaching &amp; learning</h3>
+        <p>Smart classrooms, 21st-century skills and a safe, supportive learning environment.</p>
+        <span class="link-arrow mt-5"><span class="link">How we teach</span> <Icon name="arrow-right" /></span>
+      </a>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>
+
+<style>
+  @layer components {
+    .pathway-dot {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      border: 2px solid var(--color-blue-700);
+      border-radius: 50%;
+      background: var(--step-bg, var(--color-blue-700));
+      color: var(--step-fg, var(--color-white));
+      font-size: 1.05rem;
+      font-weight: 800;
+      box-shadow: 0 0 0 8px var(--color-white);
+      transition:
+        background-color 0.4s var(--ease-out),
+        color 0.4s;
+    }
+  }
+</style>

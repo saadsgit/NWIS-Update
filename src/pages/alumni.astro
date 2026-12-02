@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Testimonials from '@/components/Testimonials.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import { alumniStories, alumniLists } from '@/data/alumni';
+import hero from '@/assets/photos/chemistry-lab.jpg';
+---
+
+<BaseLayout title="Our Alumni" description="Stories from New World International School graduates and our yearly alumni lists.">
+  <PageHero
+    title="Our *alumni*"
+    eyebrow="School life"
+    lead="Welcome to the New World School Alumni Network. NWITIANS always shine bright."
+    image={hero}
+    imageAlt="A student working in the chemistry lab"
+    imagePosition="35% center"
+  />
+
+  <section class="section">
+    <div class="shell">
+      <SectionHeading eyebrow="Alumni stories" title="Where NWIS *took them*">
+        <a slot="action" href="#lists" class="link-arrow"><span class="link">Graduate lists by year</span> <Icon name="arrow-down" /></a>
+      </SectionHeading>
+
+      <ul class="grid gap-5 lg:grid-cols-2" data-stagger>
+        {
+          alumniStories.map((s) => (
+            <li class="lift group grid gap-6 rounded-card border border-line bg-white p-6 sm:grid-cols-[auto_1fr] sm:p-8">
+              <div class="portrait h-32 w-28">
+                <Image src={s.photo} alt={`Portrait of ${s.name}`} widths={[160, 320].filter((w) => w <= s.photo.width)} sizes="112px" class="size-full object-cover object-top" />
+              </div>
+              <div>
+                <span class="block h-8 font-serif text-[4rem] leading-[0.9] text-blue-200 transition-colors duration-500 group-hover:text-blue-700" aria-hidden="true">
+                  “
+                </span>
+                <blockquote class="mt-2 mb-4">
+                  <p class="text-ink/80">{s.quote}</p>
+                </blockquote>
+                <strong class="block text-blue-900">{s.name}</strong>
+                {s.note && <span class="text-[0.8125rem] font-semibold text-muted">{s.note}</span>}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50" id="lists">
+    <div class="shell">
+      <SectionHeading
+        eyebrow="Graduate lists"
+        title="Alumni by *graduating year*"
+        lead="Each year’s list shows our graduates with the courses and universities they went on to, from Canada and the UK to Malaysia and Australia."
+      />
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        {
+          alumniLists.map((y) => (
+            <li>
+              <a href={y.href} target="_blank" rel="noopener" data-astro-prefetch="false" class="group lift flex items-center gap-4 rounded-2xl border border-line bg-white p-5 no-underline">
+                <Icon name="graduation-cap" size={24} class="text-blue-700" />
+                <span class="flex-1">
+                  <strong class="block whitespace-nowrap text-blue-900">Class of {y.year}</strong>
+                  <small class="text-[0.8125rem] font-semibold text-muted">PDF</small>
+                </span>
+                <Icon name="download" size={18} class="text-blue-700 transition-transform duration-300 group-hover:translate-y-0.5" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Testimonials />
+  <CtaBanner title="Start your child’s *NWIS story*" />
+</BaseLayout>

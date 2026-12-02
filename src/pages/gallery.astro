@@ -1,0 +1,76 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import { galleryAlbums, galleryYears } from '@/data/gallery';
+import { site } from '@/data/site';
+import hero from '@/assets/photos/kg-playground.jpg';
+
+const latestYear = galleryYears[0];
+const formatYear = (y: string) => y.replace('-', '–');
+const countFor = (y: string) => galleryAlbums.filter((a) => a.year === y).length;
+---
+
+<BaseLayout title="Gallery" description="Photo albums from events at New World International School: Sports Day, National Day, graduations, theme days and more.">
+  <PageHero
+    title="Gallery"
+    eyebrow="News & Events"
+    crumbs={[{ label: 'News & Events', href: url('/news/') }]}
+    lead="Sports days, celebrations, field trips and graduations: a flavour of our busy school year."
+    image={hero}
+    imageAlt="Kindergarten children on the outdoor playground"
+    imagePosition="60% center"
+  />
+
+  <section class="section">
+    <div class="shell">
+      <div class="mb-10 flex flex-wrap items-center justify-between gap-4" data-reveal>
+        <div class="flex flex-wrap gap-2" data-filter="albums" role="group" aria-label="Filter albums by school year">
+          <button type="button" class="chip" data-filter-value="all" aria-pressed="false">All years <span class="chip-count">{galleryAlbums.length}</span></button>
+          {
+            galleryYears.map((y) => (
+              <button type="button" class="chip" data-filter-value={y} aria-pressed={y === latestYear ? 'true' : 'false'}>
+                {formatYear(y)} <span class="chip-count">{countFor(y)}</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="text-[0.9375rem] text-muted" aria-live="polite">
+          <strong class="text-blue-900" data-filter-count="albums">{galleryAlbums.length}</strong> albums
+        </p>
+      </div>
+
+      <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4" id="albums" data-stagger>
+        {
+          galleryAlbums.map((a) => (
+            <li data-filter-item={a.year}>
+              <a href={site.legacyGalleryAlbum(a.id)} target="_blank" rel="noopener" class="group lift relative block overflow-hidden rounded-card border border-line bg-white no-underline">
+                <div class="aspect-[14/9] overflow-hidden bg-blue-50">
+                  <Image src={a.cover} alt="" widths={[360, 560]} sizes="(min-width: 1024px) 19rem, (min-width: 768px) 30vw, 46vw" class="zoom-img size-full object-cover" />
+                </div>
+                <div class="px-4 py-3.5 sm:px-5">
+                  <strong class="block text-blue-900">{a.title}</strong>
+                  <span class="text-[0.8125rem] font-semibold text-muted">{formatYear(a.year)}</span>
+                </div>
+                <span class="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-white/95 text-blue-800 shadow-soft-sm transition-colors duration-300 group-hover:bg-blue-700 group-hover:text-white" aria-hidden="true">
+                  <Icon name="arrow-up-right" size={16} />
+                </span>
+                <span class="sr-only">(opens the full album in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="mt-12 flex flex-wrap items-center justify-center gap-2 text-[0.9375rem] text-muted" data-reveal>
+        <Icon name="sparkles" size={18} class="text-blue-700" />
+        <span>Follow <a href={site.social.instagram} target="_blank" rel="noopener">@nwis.official on Instagram</a> for the latest photos.</span>
+      </p>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

@@ -1,0 +1,71 @@
+---
+import { url } from '@/utils/url';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import ZoomImage from '@/components/ZoomImage.astro';
+import Lightbox from '@/components/Lightbox.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import hero from '@/assets/photos/primary-classroom.jpg';
+import kgb from '@/assets/uniform/kgb.jpg';
+import kgg from '@/assets/uniform/kgg.jpg';
+import pe from '@/assets/uniform/kgto12bg.jpg';
+import g1to6 from '@/assets/uniform/1to6g.jpg';
+import g7to12 from '@/assets/uniform/7to12g.jpg';
+import b1to12 from '@/assets/uniform/1to12b.jpg';
+
+const items = [
+  { title: 'KG Boys', image: kgb },
+  { title: 'KG Girls', image: kgg },
+  { title: 'Grade 1 – 12 Boys', image: b1to12 },
+  { title: 'Grade 1 – 6 Girls', image: g1to6 },
+  { title: 'Grade 7 – 12 Girls', image: g7to12 },
+  { title: 'PE Kit, KG – 12 Boys & Girls', image: pe },
+];
+---
+
+<BaseLayout title="School Uniform" description="NWIS school uniform guide for Kindergarten to Grade 12. All uniforms are available at the school.">
+  <PageHero
+    title="School *uniform*"
+    eyebrow="Admissions"
+    crumbs={[{ label: 'Admissions', href: url('/admissions/') }]}
+    lead="Designed for local weather, comfort and durability, because learning through exploration isn’t always mess-free!"
+    image={hero}
+    imageAlt="Primary students in uniform working at their desks"
+  />
+
+  <section class="section">
+    <div class="shell">
+      <div class="mb-12 grid gap-4 lg:grid-cols-[1.2fr_1fr]" data-stagger>
+        <div class="on-blue flex items-center gap-4 rounded-card bg-blue-700 p-6">
+          <Icon name="shirt" size={30} class="flex-none text-sky-200" />
+          <p>
+            <strong class="text-white">All uniforms are available at the school premises.</strong> There is a PE kit for boys and girls from KG to Grade 12.
+          </p>
+        </div>
+        <ul class="grid gap-2.5">
+          <li class="flex items-center gap-3.5 rounded-2xl border border-line px-4 py-3 text-ink/80">
+            <span class="tag min-w-16 justify-center">Girls</span> Grey tunics and light blue shirts
+          </li>
+          <li class="flex items-center gap-3.5 rounded-2xl border border-line px-4 py-3 text-ink/80">
+            <span class="tag min-w-16 justify-center">Boys</span> Grey trousers and light blue shirts
+          </li>
+        </ul>
+      </div>
+
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6" data-stagger>
+        {
+          items.map((u) => (
+            <li class="lift rounded-card border border-line bg-white p-3 pb-5 text-center">
+              <ZoomImage src={u.image} alt={`NWIS uniform: ${u.title}`} caption={u.title} group="uniform" fit="contain" class="aspect-[36/49] bg-white" sizes="(min-width: 1280px) 13rem, (min-width: 640px) 45vw, 92vw" />
+              <h2 class="mt-4 font-sans text-[0.9375rem] font-bold">{u.title}</h2>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Lightbox />
+  <CtaBanner />
+</BaseLayout>

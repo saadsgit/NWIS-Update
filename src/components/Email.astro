@@ -1,0 +1,10 @@
+---
+// Renders an email address that wraps after the "@" on narrow screens instead of mid-word.
+interface Props {
+  address: string;
+}
+
+const [user, domain] = Astro.props.address.split('@');
+---
+
+{user}@<wbr />{domain}

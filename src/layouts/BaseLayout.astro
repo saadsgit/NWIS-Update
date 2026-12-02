@@ -1,0 +1,113 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import type { TransitionDirectionalAnimations } from 'astro';
+import { url } from '@/utils/url';
+import { plainText } from '@/utils/text';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/figtree/wght.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { site } from '@/data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${plainText(title)} | ${site.name}` : `${site.name} | ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Page transition: the old page fades out and rises, the new one fades up into place.
+const rise: TransitionDirectionalAnimations = {
+  forwards: {
+    old: { name: 'vt-out', duration: '200ms', easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fillMode: 'both' },
+    new: { name: 'vt-in', duration: '420ms', delay: '90ms', easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fillMode: 'both' },
+  },
+  backwards: {
+    old: { name: 'vt-out', duration: '200ms', easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fillMode: 'both' },
+    new: { name: 'vt-in', duration: '420ms', delay: '90ms', easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fillMode: 'both' },
+  },
+};
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'School',
+  name: site.name,
+  alternateName: site.shortName,
+  url: new URL(url('/'), Astro.site).toString(),
+  logo: new URL(url('/icon-512.png'), Astro.site).toString(),
+  telephone: '+966138144801',
+  email: site.email,
+  foundingDate: String(site.founded),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Building No. 3779, Tariq Bin Zaid Street, Qurtabah District',
+    addressLocality: 'Al Khobar',
+    postalCode: '34235',
+    addressCountry: 'SA',
+  },
+  sameAs: [site.social.facebook, site.social.instagram],
+};
+---
+
+<!doctype html>
+<html lang="en" transition:name="root" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0d19a3" />
+    <link rel="icon" type="image/png" href={url('/favicon.png')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="alternate" type="text/calendar" title="NWIS school calendar" href={url('/calendar.ics')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(url('/icon-512.png'), Astro.site)} />
+    <meta name="facebook-domain-verification" content="c97wzawmm32qgzmrcq3r2qthywnrru" />
+
+    <script is:inline>
+      // Mark JS as available (enables reveal animations) and add a safety net:
+      // if the animation script hasn't started within 2.5 s, show everything.
+      document.documentElement.classList.add('js', 'is-first-load');
+      window.__nwisRevealTimer = setTimeout(function () {
+        document.documentElement.classList.add('motion-failed');
+      }, 2500);
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <ClientRouter />
+  </head>
+  <body id="top" class="min-h-dvh">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div
+      class="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] origin-left scale-x-0 bg-sky-400 opacity-0"
+      data-route-progress
+      transition:persist="route-progress"
+      aria-hidden="true"
+    >
+    </div>
+    <Header />
+    <main id="main" tabindex="-1" class="outline-none" transition:animate={rise}>
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '@/scripts/main';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* Keep the sticky header above the page content while pages cross-fade. */
+  ::view-transition-group(site-header) {
+    z-index: 50;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import emblem from '@/assets/brand/emblem.png';
+import wordmark from '@/assets/brand/wordmark.png';
+import wordmarkWhite from '@/assets/brand/wordmark-white.png';
+
+interface Props {
+  /** 'light' is for blue backgrounds: the emblem sits on a white disc next to the white wordmark. */
+  variant?: 'default' | 'light';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { variant = 'default', size = 'md', class: className } = Astro.props;
+const sizes = {
+  sm: { emblem: 'size-11', wordmark: 'w-[150px]' },
+  md: { emblem: 'size-11 sm:size-[52px]', wordmark: 'w-[150px] sm:w-[200px]' },
+  lg: { emblem: 'size-14', wordmark: 'w-[210px]' },
+}[size];
+---
+
+<a
+  href={url('/')}
+  class:list={['group/logo inline-flex flex-none items-center gap-3 no-underline', className]}
+  aria-label="New World International School, home"
+>
+  <span
+    class:list={[
+      'grid flex-none place-items-center transition-transform duration-700 ease-out group-hover/logo:rotate-[-8deg]',
+      sizes.emblem,
+      variant === 'light' && 'rounded-full bg-white p-1 shadow-[0_0_0_4px_rgb(255_255_255/0.12)]',
+    ]}
+  >
+    <Image src={emblem} alt="" width={120} height={119} loading="eager" class="h-auto w-full" />
+  </span>
+  <Image
+    class:list={['h-auto', sizes.wordmark]}
+    src={variant === 'light' ? wordmarkWhite : wordmark}
+    alt=""
+    width={430}
+    height={72}
+    loading="eager"
+  />
+</a>

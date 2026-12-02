@@ -1,0 +1,54 @@
+---
+/**
+ * Wireframe globe taken from the NWIS emblem's latitude and longitude lines.
+ * Decorative only. motion.ts draws the lines in; with spin, the meridians
+ * turn slowly and a small Crest Yellow "satellite" follows the orbit.
+ */
+interface Props {
+  class?: string;
+  spin?: boolean;
+  orbit?: boolean;
+  strokeWidth?: number;
+}
+
+const { class: className, spin = false, orbit = false, strokeWidth = 1.1 } = Astro.props;
+
+const R = 200;
+const tilt = 0.17; // how far we look down on the globe (sin of the tilt angle)
+const parallels = [-60, -35, -12, 12, 35, 60].map((lat) => {
+  const rad = (lat * Math.PI) / 180;
+  const rx = R * Math.cos(rad);
+  return { cy: -R * Math.sin(rad) * Math.sqrt(1 - tilt * tilt), rx, ry: rx * tilt };
+});
+const meridianCount = 6;
+const meridians = Array.from({ length: meridianCount }, (_, i) => {
+  const angle = (((i * 180) / meridianCount + 15) * Math.PI) / 180;
+  return Math.abs(Math.sin(angle)) * R;
+});
+const fmt = (n: number) => n.toFixed(2);
+---
+
+<svg
+  viewBox="-280 -240 560 480"
+  class={className}
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  aria-hidden="true"
+  focusable="false"
+  data-globe={spin ? 'spin' : 'static'}
+  data-globe-radius={R}
+>
+  <circle r={R} pathLength="1" data-globe-line></circle>
+  <ellipse rx={R} ry={fmt(R * tilt)} pathLength="1" data-globe-line></ellipse>
+  {parallels.map((p) => <ellipse cy={fmt(p.cy)} rx={fmt(p.rx)} ry={fmt(p.ry)} pathLength="1" data-globe-line />)}
+  {meridians.map((rx) => <ellipse rx={fmt(rx)} ry={R} pathLength="1" data-globe-line data-globe-meridian />)}
+  {
+    orbit && (
+      <g transform="rotate(-16)">
+        <ellipse rx="262" ry="70" stroke-dasharray="2 9" stroke-linecap="round" opacity="0.9" data-globe-orbit />
+        <circle cx="262" cy="0" r="6" fill="#ffcc00" stroke="none" data-globe-satellite />
+      </g>
+    )
+  }
+</svg>

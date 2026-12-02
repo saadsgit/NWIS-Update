@@ -1,0 +1,526 @@
+---
+import { url } from '@/utils/url';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { nav, site } from '@/data/site';
+
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const isActive = (href: string) => {
+  const clean = href.split('#')[0];
+  return clean === url('/') ? path === clean : path.startsWith(clean);
+};
+const groupActive = (group: (typeof nav)[number]) => isActive(group.href) || (group.children ?? []).some((c) => isActive(c.href));
+const current = (href: string) => (isActive(href) && !href.includes('#') ? 'page' : undefined);
+
+const utilityLinks = [
+  { label: 'Calendar', href: url('/calendar/'), icon: 'calendar-days' },
+  { label: 'Staff directory', href: url('/staff/#directory'), icon: 'users-round' },
+  { label: 'Student LMS', href: site.lmsUrl, icon: 'laptop', external: true },
+];
+---
+
+<div class="bg-blue-950 text-[0.8125rem] text-white/75">
+  <div class="shell flex min-h-10 items-center justify-between gap-6 py-1.5">
+    <p class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <span class="size-2 flex-none animate-pulse-dot rounded-full bg-sun" aria-hidden="true"></span>
+      <span>Admissions open for <strong class="font-semibold text-white">{site.admissionsYear}</strong></span>
+      <a href={url('/admissions/')} class="group inline-flex items-center gap-1 font-semibold text-sky-200 no-underline hover:text-white">
+        <span class="link">Apply now</span>
+        <Icon name="arrow-right" size={14} class="transition-transform duration-300 ease-out group-hover:translate-x-0.5" />
+      </a>
+    </p>
+    <ul class="hidden items-center gap-6 md:flex">
+      {
+        utilityLinks.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="inline-flex items-center gap-1.5 text-white/75 no-underline transition-colors hover:text-white"
+              target={l.external ? '_blank' : undefined}
+              rel={l.external ? 'noopener' : undefined}
+            >
+              <Icon name={l.icon} size={15} /> {l.label}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href={site.phoneHref} class="inline-flex items-center gap-1.5 font-semibold text-white no-underline hover:text-sky-200">
+          <Icon name="phone" size={15} /> {site.phone}
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<header class="site-header" data-header transition:name="site-header" transition:animate="none">
+  <div class="shell flex h-(--header-h) items-center gap-4">
+    <Logo />
+
+    <nav class="primary-nav" aria-label="Main">
+      <ul class="flex items-center" data-nav>
+        {
+          nav.map((group, i) =>
+            group.children ? (
+              <li class="relative" data-menu>
+                <button
+                  type="button"
+                  class:list={['nav-link', { 'is-active': groupActive(group) }]}
+                  aria-expanded="false"
+                  aria-controls={`menu-${i}`}
+                  data-nav-item
+                >
+                  {group.label}
+                  <Icon name="chevron-down" size={16} class="nav-chevron" />
+                </button>
+                <div class:list={['menu-panel', { 'menu-panel--wide': group.children.length > 4 }]} id={`menu-${i}`}>
+                  <ul>
+                    {group.children.map((link) => (
+                      <li>
+                        <a href={link.href} class="menu-link group" aria-current={current(link.href)}>
+                          {link.icon && (
+                            <span class="menu-icon">
+                              <Icon name={link.icon} size={20} />
+                            </span>
+                          )}
+                          <span>
+                            <strong>{link.label}</strong>
+                            {link.description && <span>{link.description}</span>}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a href={group.href} class:list={['nav-link', { 'is-active': isActive(group.href) }]} aria-current={current(group.href)} data-nav-item>
+                  {group.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+      <span class="nav-indicator" data-nav-indicator aria-hidden="true"></span>
+    </nav>
+
+    <div class="header-actions">
+      <a href={url('/contact/#visit')} class="btn btn-outline btn-sm header-visit">Book a visit</a>
+      <a href={url('/admissions/')} class="btn btn-sm header-apply">Apply now <Icon name="arrow-right" /></a>
+      <button type="button" class="menu-toggle" aria-controls="mobile-nav" aria-expanded="false" aria-haspopup="dialog" data-menu-open>
+        <Icon name="menu" size={22} />
+        <span>Menu</span>
+      </button>
+      <a href="#footer-nav" class="menu-toggle menu-toggle--fallback">
+        <Icon name="menu" size={22} />
+        <span>Menu</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<dialog class="mobile-nav" id="mobile-nav" aria-label="Site menu" data-mobile-nav>
+  <div class="flex min-h-full flex-col gap-7 px-5 pt-4 pb-8 sm:px-7">
+    <div class="flex items-center justify-between">
+      <Logo size="sm" />
+      <button class="menu-toggle" type="button" data-menu-close>
+        <Icon name="x" size={22} />
+        <span>Close</span>
+      </button>
+    </div>
+
+    <nav aria-label="Mobile">
+      <ul class="border-t border-line">
+        {
+          nav.map((group, i) => (
+            <li class="mnav-item border-b border-line" style={`--i: ${i}`}>
+              {group.children ? (
+                <details open={groupActive(group)} class="group/details">
+                  <summary class="mnav-top">
+                    {group.label}
+                    <Icon name="chevron-down" size={20} class="text-muted transition-transform duration-300 ease-out group-open/details:rotate-180" />
+                  </summary>
+                  <ul class="grid gap-0.5 pb-4">
+                    {group.children.map((link) => (
+                      <li>
+                        <a
+                          href={link.href}
+                          aria-current={current(link.href)}
+                          class="block rounded-xl px-3.5 py-2.5 font-semibold text-ink/80 no-underline transition-colors hover:bg-blue-50 hover:text-blue-700 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-700"
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : (
+                <a class="mnav-top" href={group.href} aria-current={current(group.href)}>
+                  {group.label}
+                  <Icon name="arrow-right" size={20} class="text-muted" />
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="mnav-item grid gap-2.5" style={`--i: ${nav.length}`}>
+      <a href={url('/admissions/')} class="btn">Apply now <Icon name="arrow-right" /></a>
+      <a href={url('/contact/#visit')} class="btn btn-outline">Book a school visit</a>
+      <div class="grid grid-cols-2 gap-2.5">
+        <a href={url('/calendar/')} class="btn btn-outline btn-sm"><Icon name="calendar-days" /> Calendar</a>
+        <a href={site.lmsUrl} class="btn btn-outline btn-sm" target="_blank" rel="noopener"><Icon name="laptop" /> Student LMS</a>
+      </div>
+    </div>
+
+    <ul class="mnav-item mt-auto grid gap-2.5 text-[0.9375rem]" style={`--i: ${nav.length + 1}`}>
+      <li>
+        <a href={site.phoneHref} class="inline-flex items-center gap-2 font-semibold text-ink/80 no-underline"><Icon name="phone" size={18} /> {site.phone}</a>
+      </li>
+      <li>
+        <a href={`mailto:${site.email}`} class="inline-flex items-center gap-2 font-semibold break-all text-ink/80 no-underline"><Icon name="mail" size={18} /> {site.email}</a>
+      </li>
+    </ul>
+  </div>
+</dialog>
+
+<style>
+  @layer components {
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid transparent;
+      background: rgb(255 255 255 / 0.96);
+      backdrop-filter: saturate(1.6) blur(16px);
+      -webkit-backdrop-filter: saturate(1.6) blur(16px);
+      transition:
+        transform 0.45s var(--ease-out),
+        box-shadow 0.35s,
+        border-color 0.35s;
+    }
+
+    .site-header.is-scrolled {
+      border-color: var(--color-line);
+      box-shadow: 0 10px 30px -20px rgb(8 15 91 / 0.45);
+    }
+
+    .site-header.is-hidden {
+      transform: translateY(-100%);
+    }
+
+    @media (max-width: 639px) {
+      .site-header {
+        --header-h: 72px;
+      }
+    }
+
+    /* ---------- Desktop navigation ---------- */
+    .primary-nav {
+      position: relative;
+      display: none;
+      margin-left: auto;
+    }
+
+    @media (min-width: 75rem) {
+      .primary-nav {
+        display: block;
+      }
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 999px;
+      color: var(--color-ink);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active,
+    [data-menu].is-open > .nav-link {
+      color: var(--color-blue-700);
+    }
+
+    .nav-link :global(.nav-chevron) {
+      opacity: 0.55;
+      transition: transform 0.35s var(--ease-out);
+    }
+
+    [data-menu].is-open > .nav-link :global(.nav-chevron) {
+      transform: rotate(180deg);
+    }
+
+    .nav-indicator {
+      position: absolute;
+      bottom: 0.2rem;
+      left: 0;
+      width: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--color-blue-700);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.45s var(--ease-out),
+        width 0.45s var(--ease-out),
+        opacity 0.25s;
+    }
+
+    .menu-panel {
+      position: absolute;
+      top: calc(100% + 0.85rem);
+      left: 50%;
+      width: 22rem;
+      padding: 0.5rem;
+      border: 1px solid var(--color-line);
+      border-radius: 1.25rem;
+      background: var(--color-white);
+      box-shadow: var(--shadow-soft-lg);
+      opacity: 0;
+      visibility: hidden;
+      translate: -50% 8px;
+      transition:
+        opacity 0.25s,
+        translate 0.35s var(--ease-out),
+        visibility 0.25s;
+    }
+
+    .menu-panel::before {
+      /* hover bridge, so moving the pointer down doesn't close the menu */
+      content: '';
+      position: absolute;
+      inset: -1rem 0 auto;
+      height: 1rem;
+    }
+
+    .menu-panel--wide {
+      width: 35rem;
+    }
+
+    .menu-panel > ul {
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    .menu-panel--wide > ul {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    [data-menu].is-open > .menu-panel {
+      opacity: 1;
+      visibility: visible;
+      translate: -50% 0;
+    }
+
+    @media (hover: hover) {
+      [data-menu]:hover > .menu-panel {
+        opacity: 1;
+        visibility: visible;
+        translate: -50% 0;
+        transition-delay: 60ms;
+      }
+
+      [data-menu]:hover > .nav-link {
+        color: var(--color-blue-700);
+      }
+
+      [data-menu]:hover > .nav-link :global(.nav-chevron) {
+        transform: rotate(180deg);
+      }
+    }
+
+    .menu-link {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.9rem;
+      color: var(--color-ink);
+      text-decoration: none;
+      transition: background-color 0.2s;
+    }
+
+    .menu-link:hover,
+    .menu-link[aria-current='page'] {
+      background: var(--color-blue-50);
+    }
+
+    .menu-link strong {
+      display: block;
+      color: var(--color-blue-900);
+      font-size: 0.9375rem;
+      font-weight: 650;
+      transition: color 0.2s;
+    }
+
+    .menu-link:hover strong {
+      color: var(--color-blue-700);
+    }
+
+    .menu-link strong + span {
+      display: block;
+      margin-top: 0.1rem;
+      color: var(--color-muted);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+
+    .menu-icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex: none;
+      border-radius: 0.75rem;
+      background: var(--color-blue-50);
+      color: var(--color-blue-700);
+      transition:
+        background-color 0.25s,
+        color 0.25s;
+    }
+
+    .menu-link:hover .menu-icon {
+      background: var(--color-blue-700);
+      color: var(--color-white);
+    }
+
+    /* ---------- Actions ---------- */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+
+    @media (min-width: 75rem) {
+      .header-actions {
+        margin-left: 0.75rem;
+      }
+    }
+
+    .header-visit {
+      display: none;
+    }
+
+    @media (min-width: 90rem) {
+      .header-visit {
+        display: inline-flex;
+      }
+    }
+
+    .header-apply {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .header-apply {
+        display: inline-flex;
+      }
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.95rem;
+      border: 1px solid var(--color-line);
+      border-radius: 999px;
+      background: var(--color-white);
+      color: var(--color-blue-900);
+      font-size: 0.875rem;
+      font-weight: 650;
+      text-decoration: none;
+      transition:
+        border-color 0.2s,
+        background-color 0.2s;
+    }
+
+    .menu-toggle:hover {
+      border-color: var(--color-blue-200);
+      background: var(--color-blue-50);
+    }
+
+    @media (min-width: 75rem) {
+      .header-actions .menu-toggle {
+        display: none;
+      }
+    }
+
+    :global(html.js) .menu-toggle--fallback,
+    :global(html:not(.js)) [data-menu-open] {
+      display: none;
+    }
+
+    /* ---------- Mobile menu ---------- */
+    .mobile-nav {
+      width: min(27rem, 100%);
+      max-width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 0 0 auto;
+      padding: 0;
+      border: 0;
+      background: var(--color-white);
+      color: var(--color-ink);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .mobile-nav[open] {
+      animation: mnav-in 0.45s var(--ease-out);
+    }
+
+    .mobile-nav::backdrop {
+      background: rgb(5 10 61 / 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .mobile-nav[open] .mnav-item {
+      animation: mnav-item 0.55s var(--ease-out) both;
+      animation-delay: calc(var(--i) * 45ms + 120ms);
+    }
+
+    .mnav-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0.25rem;
+      color: var(--color-blue-900);
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 650;
+      list-style: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mnav-top::-webkit-details-marker {
+      display: none;
+    }
+
+    @keyframes mnav-in {
+      from {
+        transform: translateX(100%);
+      }
+    }
+
+    @keyframes mnav-item {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+    }
+  }
+</style>

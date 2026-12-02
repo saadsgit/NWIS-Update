@@ -1,0 +1,416 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import Email from '@/components/Email.astro';
+import GlobeLines from '@/components/GlobeLines.astro';
+import Marquee from '@/components/Marquee.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Accreditations from '@/components/Accreditations.astro';
+import NewsCard from '@/components/NewsCard.astro';
+import EventList from '@/components/EventList.astro';
+import Testimonials from '@/components/Testimonials.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import { site, stats } from '@/data/site';
+import { programmes } from '@/data/programmes';
+import { news } from '@/data/news';
+import { galleryAlbums } from '@/data/gallery';
+import heroMain from '@/assets/photos/reading-together.jpg';
+import heroSmall from '@/assets/photos/lab-microscope.jpg';
+import welcomePhoto from '@/assets/photos/classroom-smile.jpg';
+
+const years = new Date().getFullYear() - site.founded;
+
+const marquee = [
+  'British curriculum',
+  'Cambridge Pathway',
+  'Cognia accredited',
+  'KG to A Level',
+  'Pearson Edexcel',
+  '50+ nationalities',
+  'Boys, Girls and KG sections',
+  `Since ${site.founded}`,
+];
+
+const features = [
+  { icon: 'monitor-smartphone', title: 'Smart classrooms', text: 'Every classroom has a smart board and projector, backed by computer and science labs and the NWIS EdConnect LMS.', href: url('/teaching-learning/') },
+  { icon: 'shield-check', title: 'Safe, caring campus', text: 'Separate Boys, Girls and KG sections, on-site clinics, CPR-trained teachers and a strict anti-bullying policy.', href: url('/campus/') },
+  { icon: 'heart-handshake', title: 'Mentoring & counselling', text: 'Mentors and a dedicated counsellor support every student academically, personally and socially.', href: url('/students/') },
+  { icon: 'trophy', title: 'Houses & Student Council', text: 'Topaz, Ruby, Emerald and Sapphire houses build team spirit, while an elected council gives students a voice.', href: url('/students/#houses') },
+  { icon: 'graduation-cap', title: 'University guidance', text: 'Career counselling, university webinars and visiting counsellors help seniors plan their next step.', href: url('/campus/#university') },
+  { icon: 'users', title: 'Partnership with parents', text: 'Open communication, the EdConnect portal and a Parent Council that brings real careers into school.', href: url('/parents/') },
+];
+
+const [featured, ...moreNews] = news;
+const latestAlbums = galleryAlbums.slice(0, 5);
+---
+
+<BaseLayout>
+  <!-- ================= Hero ================= -->
+  <section class="on-blue relative isolate overflow-hidden bg-blue-700" data-hero>
+    <div
+      class="absolute inset-0 -z-20 bg-[radial-gradient(64rem_40rem_at_85%_20%,var(--color-blue-500),transparent_62%),radial-gradient(50rem_34rem_at_0%_110%,var(--color-blue-900),transparent_70%)]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="shell grid min-h-[min(50rem,calc(100svh-12rem))] items-center gap-12 pt-12 pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-12">
+      <div class="relative z-10">
+        <p class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-white/20 bg-white/10 py-1.5 pr-4 pl-1.5 text-[0.8125rem] font-semibold text-white/85 backdrop-blur" data-hero-fade>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-bold text-blue-800">
+            <Icon name="badge-check" size={14} /> Cognia accredited
+          </span>
+          British curriculum · KG to A Level
+        </p>
+
+        <h1 class="h-display mt-7 text-white" data-split="hero">
+          Inspiring minds for a <em class="accent whitespace-nowrap">brighter future</em>
+        </h1>
+
+        <p class="lead mt-7 max-w-[50ch]" data-hero-fade>
+          New World International School in Al Khobar gives children from more than 50 nationalities a world-class British education, from their first day in Kindergarten to their final A Level exam.
+        </p>
+
+        <div class="mt-9 flex flex-wrap gap-3" data-hero-fade>
+          <a href={url('/admissions/')} class="btn btn-white btn-lg">Apply for {site.admissionsYear} <Icon name="arrow-right" /></a>
+          <a href={url('/contact/#visit')} class="btn btn-ghost btn-lg">Book a visit</a>
+        </div>
+      </div>
+
+      <!-- Visual: turning globe, two photos, two floating cards -->
+      <div class="relative mx-auto w-full max-w-[34rem] lg:max-w-none" aria-hidden="false">
+        <div class="pointer-events-none absolute top-[42%] left-[58%] -z-10 w-[135%] -translate-x-1/2 -translate-y-1/2 text-white/30" aria-hidden="true" data-parallax="8">
+          <GlobeLines spin orbit strokeWidth={1} />
+        </div>
+
+        <div class="relative ml-auto w-[78%] max-w-[27rem]" data-parallax="10">
+          <div class="orbit aspect-[4/5] shadow-[0_50px_90px_-30px_rgb(5_10_61/0.75)]" data-hero-media>
+            <Image
+              src={heroMain}
+              alt="An NWIS high school student reading with a younger pupil"
+              widths={[480, 760, 1040]}
+              sizes="(min-width: 1024px) 27rem, 70vw"
+              loading="eager"
+              fetchpriority="high"
+              style="object-position: 62% center"
+            />
+          </div>
+        </div>
+
+        <div class="absolute bottom-[-6%] left-0 w-[46%] max-w-[15rem]" data-parallax="-12">
+          <div class="media aspect-[4/3] border-[5px] border-white/90 shadow-soft-lg" data-hero-media>
+            <Image src={heroSmall} alt="Students using microscopes in the science lab" widths={[320, 560]} sizes="15rem" loading="eager" style="object-position: 30% center" />
+          </div>
+        </div>
+
+        <div class="absolute top-[8%] -left-2 max-w-[15.5rem] animate-float sm:left-0" data-hero-float>
+          <div class="flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-4 text-ink shadow-soft-lg">
+            <span class="grid size-11 flex-none place-items-center rounded-xl bg-blue-700 text-white"><Icon name="trophy" size={22} /></span>
+            <span class="text-[0.8125rem] leading-snug text-muted">
+              <strong class="block text-[0.9375rem] text-blue-900">Top in the World</strong>
+              Cambridge IGCSE English, Oct/Nov 2026
+            </span>
+          </div>
+        </div>
+
+        <div class="absolute right-[-2%] bottom-[14%] animate-float [animation-delay:-3.5s]" data-hero-float>
+          <div class="flex gap-5 rounded-2xl border border-white/15 bg-blue-950/85 px-5 py-4 text-white shadow-soft-lg backdrop-blur">
+            <span><strong class="block font-display text-2xl leading-none font-bold tabular-nums">2,725</strong><span class="text-xs text-white/70">Students</span></span>
+            <span class="border-l border-white/15 pl-5"><strong class="block font-display text-2xl leading-none font-bold tabular-nums">202</strong><span class="text-xs text-white/70">Teachers</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/15 bg-blue-800/40 py-5 font-display text-lg font-medium text-white/80 sm:text-xl" data-hero-fade>
+      <Marquee items={marquee} />
+    </div>
+  </section>
+
+  <Accreditations />
+
+  <!-- ================= Welcome ================= -->
+  <section class="section overflow-hidden">
+    <div class="shell grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+      <div>
+        <p class="eyebrow" data-reveal>Welcome to NWIS</p>
+        <p class="mt-6 font-display text-[clamp(1.6rem,1.1rem+1.9vw,2.6rem)] leading-[1.2] font-medium tracking-[-0.02em] text-blue-900" data-scrub>
+          Since {site.founded}, New World has given children from more than 50 nationalities a British education that starts with play in Kindergarten and leads to Cambridge A Levels and universities around the world.
+        </p>
+        <ul class="check-list mt-9 text-ink/80" data-stagger>
+          <li>Cambridge IGCSE, AS &amp; A Level, plus High School Diploma courses</li>
+          <li>Accredited by Cognia and licensed by the Ministry of Education ({site.licence})</li>
+          <li>Custom-built campus with separate Boys, Girls and Kindergarten sections</li>
+          <li>Learning anytime, anywhere with the NWIS EdConnect LMS</li>
+        </ul>
+        <div class="mt-10 flex flex-wrap gap-3" data-reveal>
+          <a href={url('/about/')} class="btn">Discover our story <Icon name="arrow-right" /></a>
+          <a href={url('/leadership/')} class="btn btn-outline">Meet our leadership</a>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="orbit-alt aspect-[4/4.6]" data-reveal="clip">
+          <Image src={welcomePhoto} alt="A smiling primary student at her desk" widths={[480, 760, 1040]} sizes="(min-width: 1024px) 34vw, 92vw" style="object-position: 38% center" />
+        </div>
+        <div class="absolute -bottom-6 -left-2 grid size-36 place-items-center rounded-full border-[6px] border-white bg-blue-700 text-center text-white shadow-soft-lg sm:-left-8" data-reveal="scale">
+          <span>
+            <strong class="block font-display text-4xl leading-none font-bold">{years}</strong>
+            <span class="mt-1 block text-xs font-semibold text-white/80">years of<br />excellence</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Pathway ================= -->
+  <section class="section bg-blue-50">
+    <div class="shell">
+      <SectionHeading eyebrow="Our programmes" title="The right start at *every stage*" lead="Each stage of the Cambridge Pathway builds on the last, so learners move confidently from Kindergarten to university.">
+        <a slot="action" href={url('/programmes/')} class="link-arrow"><span class="link">Compare all programmes</span> <Icon name="arrow-right" /></a>
+      </SectionHeading>
+
+      <div class="relative" data-journey="x">
+        <!-- journey line (desktop): dots line up above the four cards -->
+        <div class="relative mb-8 hidden h-12 lg:block" aria-hidden="true">
+          <div class="absolute top-1/2 right-[12.5%] left-[12.5%] h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(90deg,var(--color-blue-200)_0_8px,transparent_8px_14px)]"></div>
+          <div class="absolute top-1/2 right-[12.5%] left-[12.5%] h-0.5 origin-left -translate-y-1/2 bg-blue-700" data-journey-fill></div>
+          {
+            programmes.map((_, i) => (
+              <span class="journey-dot absolute top-0" style={`left: calc(${12.5 + i * 25}% - 1.5rem)`} data-journey-step>
+                {i + 1}
+              </span>
+            ))
+          }
+        </div>
+
+        <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+          {
+            programmes.map((p) => (
+              <li>
+                <a href={url(`/programmes/${p.slug}/`)} class="group lift flex h-full flex-col overflow-hidden rounded-card border border-line bg-white no-underline shadow-soft-sm">
+                  <div class="relative aspect-[4/3] overflow-hidden bg-blue-100" style={`view-transition-name: programme-${p.slug}`}>
+                    <Image src={p.card} alt="" widths={[400, 560].filter((w) => w <= p.card.width)} sizes="(min-width: 1024px) 19rem, (min-width: 640px) 45vw, 92vw" class="zoom-img size-full object-cover" />
+                    <span class="tag absolute bottom-4 left-4 bg-white/95 shadow-soft-sm">{p.stage}</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-6">
+                    <h3 class="h3">{p.title}</h3>
+                    <p class="mt-2 flex-1 text-[0.9375rem] text-muted">{p.summary}</p>
+                    <span class="link-arrow mt-5">
+                      <span class="link">Explore {p.title.toLowerCase()}</span> <Icon name="arrow-right" />
+                    </span>
+                  </div>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Numbers ================= -->
+  <section class="on-blue relative isolate overflow-hidden bg-blue-900 py-[clamp(3.5rem,2.5rem+4vw,6rem)]">
+    <div class="pointer-events-none absolute -top-32 -left-40 -z-10 w-[40rem] text-sky-400/20" aria-hidden="true" data-parallax="10">
+      <GlobeLines />
+    </div>
+    <div class="shell grid items-center gap-12 lg:grid-cols-[0.8fr_1.6fr]">
+      <div>
+        <p class="eyebrow" data-reveal>NWIS in numbers</p>
+        <h2 class="h2 mt-4 max-w-[14ch]" data-split>A large, close-knit <em class="accent">school community</em></h2>
+      </div>
+      <ul class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4" data-stagger>
+        {
+          stats.map((s) => (
+            <li class="border-l-2 border-sky-400/60 pl-5">
+              <strong class="block font-display text-[clamp(2.5rem,2rem+2vw,3.75rem)] leading-none font-bold text-white tabular-nums" data-count={s.value} data-suffix={s.suffix} aria-hidden="true">
+                {s.value.toLocaleString('en')}
+                {s.suffix}
+              </strong>
+              <span class="mt-2 block text-[0.9375rem] font-semibold text-white/70">
+                <span class="sr-only">{s.value.toLocaleString('en')}{s.suffix} </span>
+                {s.label}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= News + dates ================= -->
+  <section class="section">
+    <div class="shell grid gap-16 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
+      <div>
+        <SectionHeading eyebrow="Latest news" title="Celebrating our *students*">
+          <a slot="action" href={url('/news/')} class="link-arrow"><span class="link">All news</span> <Icon name="arrow-right" /></a>
+        </SectionHeading>
+        <a href={url(`/news/#${featured.id}`)} class="group lift block overflow-hidden rounded-[1.75rem] border border-line bg-white no-underline shadow-soft-sm" data-reveal>
+          <div class="grid sm:grid-cols-[1fr_1.1fr]">
+            <div class="relative aspect-[16/10] overflow-hidden bg-blue-100 sm:aspect-auto">
+              <Image src={featured.image} alt={featured.imageAlt} widths={[400, 640, 960]} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 45vw, 92vw" class="zoom-img absolute inset-0 size-full object-cover" />
+            </div>
+            <div class="flex flex-col gap-3 p-7">
+              <span class="flex flex-wrap items-center gap-2"><span class="tag">{featured.tag}</span><span class="text-[0.8125rem] font-semibold text-muted">{featured.period}</span></span>
+              <h3 class="h3">{featured.title}</h3>
+              <p class="text-[0.9375rem] text-muted">{featured.detail}</p>
+              <span class="link-arrow mt-auto pt-2"><span class="link">Read more</span> <Icon name="arrow-right" /></span>
+            </div>
+          </div>
+        </a>
+        <ul class="mt-8 grid gap-7 sm:grid-cols-2" data-stagger>
+          {
+            moreNews.slice(0, 2).map((n) => (
+              <li>
+                <NewsCard item={n} variant="compact" />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <aside aria-labelledby="dates-title">
+        <div class="mb-10 flex flex-col gap-4 sm:mb-14">
+          <p class="eyebrow" data-reveal>Calendar</p>
+          <h2 id="dates-title" class="h2" data-split>Coming <em class="accent">up</em></h2>
+        </div>
+        <div data-reveal>
+          <EventList limit={4} />
+        </div>
+        <a href={url('/calendar/')} class="btn btn-outline mt-6 w-full" data-reveal><Icon name="calendar-days" /> Full school calendar</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= Life at NWIS ================= -->
+  <section class="section bg-blue-50">
+    <div class="shell">
+      <SectionHeading
+        align="center"
+        eyebrow="Life at NWIS"
+        title="Everything your child needs to *thrive*"
+        lead="Teachers and parents are equal partners in a child’s development. We guide children through their crucial formative years, in and beyond the classroom."
+      />
+      <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-stagger>
+        {
+          features.map((f) => (
+            <li>
+              <a href={f.href} class="card group spotlight h-full" data-spotlight>
+                <span class="icon-badge mb-6">
+                  <Icon name={f.icon} />
+                </span>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+                <span class="link-arrow mt-auto pt-5">
+                  <span class="link">Learn more</span> <Icon name="arrow-right" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Testimonials />
+
+  <!-- ================= Gallery ================= -->
+  <section class="section bg-blue-50">
+    <div class="shell">
+      <SectionHeading eyebrow="Gallery" title="Moments from *this school year*">
+        <a slot="action" href={url('/gallery/')} class="link-arrow"><span class="link">Browse all albums</span> <Icon name="arrow-right" /></a>
+      </SectionHeading>
+      <ul class="grid grid-cols-2 gap-4 md:auto-rows-[13.5rem] md:grid-cols-4" data-stagger>
+        {
+          latestAlbums.map((a, i) => (
+            <li class:list={[i === 0 && 'col-span-2 md:row-span-2']}>
+              <a
+                href={site.legacyGalleryAlbum(a.id)}
+                target="_blank"
+                rel="noopener"
+                class:list={['group relative block h-full min-h-40 overflow-hidden rounded-2xl text-white no-underline', i === 0 && 'min-h-64']}
+              >
+                <Image src={a.cover} alt="" widths={[400, 560]} sizes="(min-width: 768px) 25vw, 50vw" class="zoom-img absolute inset-0 size-full object-cover" />
+                <span class="absolute inset-0 bg-[linear-gradient(0deg,rgb(5_10_61/0.8),transparent_60%)] transition-opacity duration-500 group-hover:opacity-90" />
+                <span class="absolute inset-x-4 bottom-4 flex items-center justify-between gap-2 font-semibold">
+                  <span class="transition-transform duration-500 ease-out group-hover:-translate-y-1">{a.title}</span>
+                  <span class="grid size-9 flex-none place-items-center rounded-full bg-white/15 backdrop-blur transition-colors duration-300 group-hover:bg-white group-hover:text-blue-800">
+                    <Icon name="arrow-up-right" size={16} />
+                  </span>
+                </span>
+                <span class="sr-only">(opens the {a.title} album in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBanner />
+
+  <!-- ================= Visit ================= -->
+  <section class="section pt-6">
+    <div class="shell grid items-stretch gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <div>
+        <SectionHeading eyebrow="Find us" title="Visit our campus in *Qurtabah, Al Khobar*" class="mb-8!" />
+        <ul class="grid gap-5" data-stagger>
+          <li class="flex gap-4">
+            <span class="icon-badge"><Icon name="map-pin" /></span>
+            <div>
+              <strong class="block text-blue-900">Address</strong>
+              {site.address.lines.map((l) => <span class="block text-[0.9375rem] text-ink/75">{l}</span>)}
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="icon-badge"><Icon name="phone" /></span>
+            <div>
+              <strong class="block text-blue-900">Phone</strong>
+              <a href={site.phoneHref} class="link text-[0.9375rem]">{site.phone}</a>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="icon-badge"><Icon name="mail" /></span>
+            <div class="min-w-0">
+              <strong class="block text-blue-900">Email</strong>
+              <a href={`mailto:${site.email}`} class="link text-[0.9375rem] break-words"><Email address={site.email} /></a>
+            </div>
+          </li>
+        </ul>
+        <a href={site.address.mapsLink} class="btn btn-outline mt-9" target="_blank" rel="noopener" data-reveal>
+          Get directions <Icon name="external-link" />
+        </a>
+      </div>
+      <div class="orbit min-h-[24rem] border border-line" data-reveal="clip">
+        <iframe
+          src={site.address.mapsEmbed}
+          title="Map showing New World International School in Al Khobar"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+          class="size-full min-h-[24rem] border-0"></iframe>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .journey-dot {
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      border: 2px solid var(--color-blue-700);
+      border-radius: 50%;
+      background: var(--step-bg, var(--color-blue-700));
+      color: var(--step-fg, var(--color-white));
+      font-weight: 800;
+      box-shadow: 0 0 0 6px var(--color-blue-50);
+      transition:
+        background-color 0.4s var(--ease-out),
+        color 0.4s;
+    }
+  }
+</style>

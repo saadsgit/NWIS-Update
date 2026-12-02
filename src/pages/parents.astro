@@ -1,0 +1,127 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import { site } from '@/data/site';
+import hero from '@/assets/photos/laptop-student.jpg';
+import edconnect from '@/assets/brand/edconnect.png';
+
+const lmsFeatures = [
+  { icon: 'calendar-check', text: 'Attendance taken and recorded' },
+  { icon: 'book-open', text: 'Learning content by grade and subject' },
+  { icon: 'notebook-pen', text: 'Assignments, homework and quizzes' },
+  { icon: 'clipboard-check', text: 'Online submission and grading' },
+  { icon: 'users', text: 'Collaboration between students and teachers' },
+  { icon: 'target', text: 'Progress tracking and reports' },
+];
+
+const quickLinks = [
+  { icon: 'calendar-days', title: 'School calendar', href: url('/calendar/') },
+  { icon: 'newspaper', title: 'School news', href: url('/news/') },
+  { icon: 'file-text', title: 'Admission forms', href: url('/admissions/#documents') },
+  { icon: 'shirt', title: 'Uniform guide', href: url('/admissions/uniform/') },
+  { icon: 'shield-check', title: 'Safety manual', href: url('/documents/safety-manual.pdf'), file: true },
+  { icon: 'clock', title: 'Attendance requirements', href: url('/documents/attendance-requirements.pdf'), file: true },
+  { icon: 'users-round', title: 'Staff directory', href: url('/staff/#directory') },
+  { icon: 'images', title: 'Event gallery', href: url('/gallery/') },
+];
+---
+
+<BaseLayout title="Parents" description="Resources for NWIS parents: the school calendar, the EdConnect learning management system, Parent Council volunteering and quick links.">
+  <PageHero
+    title="For *parents*"
+    eyebrow="School life"
+    lead="You are your child’s first educator. Here is how we work together, and everything you need in one place."
+    image={hero}
+    imageAlt="A primary student working on a laptop"
+    imagePosition="35% center"
+  >
+    <div class="flex flex-wrap gap-3">
+      <a href={site.lmsUrl} class="btn btn-white btn-lg" target="_blank" rel="noopener"><Icon name="laptop" /> Student LMS</a>
+      <a href={url('/calendar/')} class="btn btn-ghost btn-lg"><Icon name="calendar-days" /> School calendar</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="shell">
+      <SectionHeading eyebrow="Quick links" title="Useful resources *for families*" />
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        {
+          quickLinks.map((q) => (
+            <li>
+              <a
+                href={q.href}
+                target={q.file ? '_blank' : undefined}
+                rel={q.file ? 'noopener' : undefined}
+                data-astro-prefetch={q.file ? 'false' : undefined}
+                class="group lift flex h-full items-center gap-4 rounded-2xl border border-line bg-white p-4 font-semibold text-blue-900 no-underline"
+              >
+                <span class="icon-badge">
+                  <Icon name={q.icon} />
+                </span>
+                <span class="flex-1">{q.title}</span>
+                <Icon name={q.file ? 'download' : 'arrow-right'} size={18} class="text-blue-700 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50">
+    <div class="shell grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <SectionHeading
+          eyebrow="NWIS EdConnect LMS"
+          title="Learning *anytime, anywhere*"
+          lead="Our own Learning Management System puts lessons, homework and progress online, so students can learn from home and parents can follow along."
+          class="mb-8!"
+        />
+        <ul class="mb-9 grid gap-3 sm:grid-cols-2" data-stagger>
+          {
+            lmsFeatures.map((f) => (
+              <li class="flex items-center gap-3 text-[0.9375rem] font-semibold text-ink/80">
+                <Icon name={f.icon} size={20} class="flex-none text-blue-700" />
+                {f.text}
+              </li>
+            ))
+          }
+        </ul>
+        <a href={site.lmsUrl} class="btn" target="_blank" rel="noopener" data-reveal>Open the Student LMS <Icon name="external-link" /></a>
+      </div>
+      <div class="spotlight grid justify-items-center gap-6 rounded-[2rem] border border-line bg-white p-10 text-center shadow-soft sm:p-14" data-spotlight data-reveal="scale">
+        <Image src={edconnect} alt="NWIS EdConnect logo" width={425} height={165} class="w-full max-w-[22rem]" />
+        <p class="max-w-[40ch] text-[0.9375rem] text-muted">Students and teachers access EdConnect through the NWIS portal at nwisportal.com.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <SectionHeading
+          eyebrow="Parent Council"
+          title="Volunteers who *open doors*"
+          lead="The Parent Council brings together parents of enrolled students. From diverse backgrounds and professions, they are a rich source of knowledge for our students."
+          class="mb-6!"
+        />
+        <p class="text-muted" data-reveal>
+          Parents run sessions with senior students about the opportunities and demands of their careers, helping them pick the right courses at the right universities. Doctors, dentists, engineers, architects, university professors and accountants are among those who have volunteered so far.
+        </p>
+      </div>
+      <div class="spotlight on-blue relative isolate overflow-hidden rounded-[2rem] bg-blue-700 p-8 sm:p-10" data-spotlight data-reveal>
+        <span class="mb-6 grid size-14 place-items-center rounded-2xl bg-white/10 text-sky-200"><Icon name="heart-handshake" size={28} /></span>
+        <h3 class="h3">Would you like to volunteer?</h3>
+        <p class="mt-3 text-white/80">Share your career experience with our senior students. Get in touch and we’ll arrange a session.</p>
+        <a href={`mailto:${site.email}?subject=${encodeURIComponent('Parent Council volunteering')}`} class="btn btn-white mt-7">Email the school <Icon name="mail" /></a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

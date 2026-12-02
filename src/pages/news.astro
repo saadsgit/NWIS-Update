@@ -1,0 +1,118 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import NewsCard from '@/components/NewsCard.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import { news } from '@/data/news';
+import { galleryAlbums, galleryYears } from '@/data/gallery';
+import { site } from '@/data/site';
+import hero from '@/assets/photos/mun-winners.jpg';
+
+const [featured, ...stories] = news;
+const tags = [...new Set(stories.map((n) => n.tag))];
+const latestYear = galleryYears[0];
+const recentAlbums = galleryAlbums.filter((a) => a.year === latestYear).slice(0, 6);
+const formatYear = (y: string) => y.replace('-', '–');
+---
+
+<BaseLayout title="News & Achievements" description="Exam results, awards, competitions and recent events at New World International School, Al Khobar.">
+  <PageHero
+    title="News & *achievements*"
+    eyebrow="News & Events"
+    lead="World-topping exam results, national awards and competition wins, plus the events that fill our school year."
+    image={hero}
+    imageAlt="NWIS students holding trophies at the Model United Nations conference"
+    imagePosition="center 30%"
+  >
+    <div class="flex flex-wrap gap-3">
+      <a href="#stories" class="btn btn-white btn-lg">Latest stories <Icon name="arrow-down" /></a>
+      <a href={url('/calendar/')} class="btn btn-ghost btn-lg"><Icon name="calendar-days" /> School calendar</a>
+    </div>
+  </PageHero>
+
+  <section class="section" id="stories">
+    <div class="shell">
+      <SectionHeading eyebrow="Featured" title="Our latest *headline*" />
+      <NewsCard item={featured} variant="featured" headingLevel="h3" />
+
+      <div class="mt-20 mb-8 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="eyebrow" data-reveal>More stories</p>
+          <h2 class="h2 mt-4" data-split>Results, awards and <em class="accent">research</em></h2>
+        </div>
+        <div class="flex flex-wrap gap-2" data-filter="news-grid" role="group" aria-label="Filter stories by topic" data-reveal>
+          <button type="button" class="chip" data-filter-value="all" aria-pressed="true">All</button>
+          {
+            tags.map((t) => (
+              <button type="button" class="chip" data-filter-value={t} aria-pressed="false">
+                {t}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite"><span data-filter-count="news-grid">{stories.length}</span> stories shown</p>
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" id="news-grid" data-stagger>
+        {
+          stories.map((n) => (
+            <li data-filter-item={n.tag}>
+              <NewsCard item={n} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50">
+    <div class="shell">
+      <SectionHeading eyebrow={`Events · ${formatYear(latestYear)}`} title="Recently at *NWIS*" lead="Theme days, celebrations and trips from this school year. Each album opens in our photo gallery.">
+        <a slot="action" href={url('/gallery/')} class="link-arrow"><span class="link">All albums</span> <Icon name="arrow-right" /></a>
+      </SectionHeading>
+      <ul class="grid grid-cols-2 gap-4 md:grid-cols-3" data-stagger>
+        {
+          recentAlbums.map((a) => (
+            <li>
+              <a href={site.legacyGalleryAlbum(a.id)} target="_blank" rel="noopener" class="group lift block overflow-hidden rounded-card border border-line bg-white no-underline">
+                <div class="relative aspect-[14/9] overflow-hidden bg-blue-100">
+                  <Image src={a.cover} alt="" widths={[360, 560]} sizes="(min-width: 768px) 30vw, 46vw" class="zoom-img size-full object-cover" />
+                  <span class="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-white/95 text-blue-800 shadow-soft-sm transition-colors duration-300 group-hover:bg-blue-700 group-hover:text-white">
+                    <Icon name="arrow-up-right" size={16} />
+                  </span>
+                </div>
+                <div class="flex items-center justify-between gap-3 px-5 py-4">
+                  <strong class="text-blue-900">{a.title}</strong>
+                  <span class="text-[0.8125rem] font-semibold text-muted">{formatYear(a.year)}</span>
+                </div>
+                <span class="sr-only">(opens the album in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="shell">
+      <div class="grid items-center gap-8 rounded-[2rem] border border-line bg-white p-8 shadow-soft-sm sm:p-12 lg:grid-cols-[1.2fr_1fr]" data-reveal>
+        <div>
+          <p class="eyebrow">Follow NWIS</p>
+          <h2 class="h2 mt-4" data-split>See it as it <em class="accent">happens</em></h2>
+          <p class="mt-4 max-w-[52ch] text-muted">Photos and announcements are posted on our social channels first, often on the day of the event.</p>
+        </div>
+        <div class="flex flex-wrap gap-3 lg:justify-end">
+          <a href={site.social.instagram} target="_blank" rel="noopener" class="btn btn-lg"><Icon name="instagram" size={18} /> @nwis.official</a>
+          <a href={site.social.facebook} target="_blank" rel="noopener" class="btn btn-outline btn-lg"><Icon name="facebook" size={18} /> Facebook</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

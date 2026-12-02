@@ -1,0 +1,136 @@
+---
+import { url } from '@/utils/url';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import GlobeLines from '@/components/GlobeLines.astro';
+import Accreditations from '@/components/Accreditations.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Icon from '@/components/Icon.astro';
+import { site } from '@/data/site';
+import hero from '@/assets/photos/classroom-girls.jpg';
+import photoA from '@/assets/photos/mun-speaker.jpg';
+import photoB from '@/assets/photos/kg-library.jpg';
+
+const aims = [
+  'Lead students to academic excellence through a well-aligned curriculum and experienced faculty.',
+  'Foster mutual respect and understanding so students thrive in a multicultural environment.',
+  'Provide a safe, secure and positive environment for the students entrusted to our care.',
+  'Develop each child’s initiative, self-confidence and responsibility.',
+  'Ensure that every child matters and develops the successful learning needed for the next stage of education.',
+];
+
+const facts = [
+  { icon: 'badge-check', title: 'Accredited by Cognia', text: 'Rigorous international quality standards, reviewed continuously.' },
+  { icon: 'book-open', title: 'British curriculum', text: 'Aligned with Cambridge Checkpoints and tailored to our community in Saudi Arabia.' },
+  { icon: 'graduation-cap', title: 'IGCSE, AS & A Level', text: 'Plus High School Diploma courses and examinations.' },
+  { icon: 'globe', title: '50+ nationalities', text: 'Students and staff working together in a truly global environment.' },
+  { icon: 'building-2', title: 'Custom-built campus', text: 'Separate Kindergarten, Boys and Girls sections, each with its own entrance and play areas.' },
+  { icon: 'laptop', title: 'NWIS EdConnect', text: 'Our own Learning Management System for learning anytime, anywhere.' },
+];
+---
+
+<BaseLayout title="About Us" description="Learn about New World International School in Al Khobar: our British curriculum, Cognia accreditation, vision, mission and aims.">
+  <PageHero
+    title="About *NWIS*"
+    eyebrow="Our story"
+    lead="A dynamic international school in Al Khobar offering a complete educational pathway, from Kindergarten to Secondary School."
+    image={hero}
+    imageAlt="Girls working at their desks in a bright NWIS classroom"
+    imagePosition="56% center"
+  />
+
+  <section class="section">
+    <div class="shell grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
+      <div>
+        <SectionHeading eyebrow="Who we are" title="Innovative, forward-thinking and centred on *every child*" class="mb-8!" />
+        <div class="prose-nwis grid gap-4" data-stagger>
+          <p class="lead">
+            New World International School is licensed by the Ministry of Education in Riyadh (licence no. {site.licence}). We follow the British Curriculum, tailored for our community in Saudi Arabia and aligned with Cambridge Checkpoints, and prepare students for IGCSE and A Level examinations as well as High School Diploma courses.
+          </p>
+          <p>
+            Accredited by Cognia under its rigorous framework, we make sure the highest quality standards are met, and we constantly strive for new heights of excellence. The school celebrates top academic results in the region, with students and staff of more than 50 nationalities working together to create a truly global environment.
+          </p>
+          <p>
+            We embrace new ideas, new teaching methods and new tools for learning, keeping our school at the forefront of educational best practice. Children are central to the learning process and share in our high expectations, both academically and socially, as we develop lifelong learners and dynamic global citizens of the 21st century.
+          </p>
+          <p>
+            Our outstanding teaching and support staff set each child on a journey to realise their full potential. Support from parents is key to our success, and we work hard to build open communication and partnerships that last throughout your child’s time at NWIS.
+          </p>
+        </div>
+      </div>
+      <div class="relative pb-16 pl-10 sm:pl-14">
+        <div class="orbit aspect-[4/3] shadow-soft" data-reveal="clip">
+          <Image src={photoA} alt="An NWIS student speaking at the NWIS Model United Nations conference" widths={[400, 548]} sizes="(min-width: 1024px) 32vw, 80vw" />
+        </div>
+        <div class="orbit-alt absolute bottom-0 left-0 aspect-[4/3] w-[56%] border-[6px] border-white shadow-soft-lg" data-reveal="clip">
+          <Image src={photoB} alt="Kindergarten children reading in the school library" widths={[400, 560]} sizes="(min-width: 1024px) 18vw, 50vw" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-blue-50">
+    <div class="shell">
+      <div class="grid gap-5 md:grid-cols-2" data-stagger>
+        <article class="spotlight on-blue relative isolate overflow-hidden rounded-[2rem] bg-blue-900 p-8 sm:p-12" data-spotlight>
+          <div class="pointer-events-none absolute -right-24 -bottom-32 -z-10 w-[26rem] text-sky-400/25" aria-hidden="true"><GlobeLines /></div>
+          <span class="mb-6 grid size-14 place-items-center rounded-2xl bg-white/10 text-sky-200"><Icon name="lightbulb" size={28} /></span>
+          <p class="eyebrow">Our vision</p>
+          <p class="mt-4 font-display text-[clamp(1.35rem,1.1rem+0.9vw,1.9rem)] leading-snug font-medium text-white">
+            To seek and provide a stimulating and enriching education to every child, and to inculcate a sense of worth and achievement through teamwork.
+          </p>
+        </article>
+        <article class="spotlight on-blue relative isolate overflow-hidden rounded-[2rem] bg-blue-700 p-8 sm:p-12" data-spotlight>
+          <div class="pointer-events-none absolute -right-24 -bottom-32 -z-10 w-[26rem] text-white/20" aria-hidden="true"><GlobeLines /></div>
+          <span class="mb-6 grid size-14 place-items-center rounded-2xl bg-white/10 text-sky-200"><Icon name="target" size={28} /></span>
+          <p class="eyebrow">Our mission</p>
+          <p class="mt-4 font-display text-[clamp(1.35rem,1.1rem+0.9vw,1.9rem)] leading-snug font-medium text-white">
+            To provide quality education that takes our students towards a <em class="accent">brighter future</em>.
+          </p>
+        </article>
+      </div>
+
+      <div class="mt-20 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <SectionHeading eyebrow="Our aims" title="What we work towards, *every day*" class="mb-0!" />
+        <ol class="grid gap-3" data-stagger>
+          {
+            aims.map((aim, i) => (
+              <li class="flex items-baseline gap-5 rounded-card border border-line bg-white p-5 sm:p-6">
+                <span class="font-display text-2xl font-bold text-blue-700 tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                <p class="text-ink/85">{aim}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <SectionHeading align="center" eyebrow="At a glance" title="What sets *NWIS* apart" />
+      <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-stagger>
+        {
+          facts.map((f) => (
+            <li class="card card-hover group spotlight" data-spotlight>
+              <span class="icon-badge mb-6">
+                <Icon name={f.icon} />
+              </span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-12 flex flex-wrap justify-center gap-3" data-reveal>
+        <a href={url('/campus/')} class="btn">Explore our campus <Icon name="arrow-right" /></a>
+        <a href={url('/staff/')} class="btn btn-outline">Meet our people</a>
+      </div>
+    </div>
+  </section>
+
+  <Accreditations />
+  <CtaBanner />
+</BaseLayout>
