@@ -46,7 +46,7 @@ def request_speech(text: str) -> requests.Response:
         "sample_rate": 44100,
         "mp3_bitrate": 128,
         "normalize": True,
-        "language": "en",
+        "language": os.getenv("FISH_AUDIO_LANGUAGE", "auto"),
         "latency": os.getenv("FISH_AUDIO_LATENCY", "balanced"),
         "prosody": {
             "speed": float(os.getenv("FISH_AUDIO_SPEED", "0.95")),

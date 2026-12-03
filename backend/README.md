@@ -35,9 +35,11 @@ The ingester extracts text from all rendered HTML pages and text-based PDFs. Sca
 Copy `.env.example` to `.env` and set:
 
 - `OPENROUTER_API_KEY`: server-side OpenRouter key.
-- `OPENROUTER_MODEL`: OpenRouter model identifier.
+- `OPENROUTER_MODEL`: OpenRouter model identifier used for grounded answers.
+- `OPENROUTER_QUERY_MODEL`: optional smaller multilingual model used to translate search queries; defaults to `OPENROUTER_MODEL` when empty.
 - `FISH_AUDIO_API_KEY`: server-side Fish Audio key.
 - `FISH_AUDIO_REFERENCE_ID`: optional Fish Audio voice/model ID.
+- `FISH_AUDIO_LANGUAGE`: text-normalisation language; keep `auto` for multilingual answers.
 - `ALLOWED_ORIGINS`: exact comma-separated website origins.
 - `PUBLIC_CHAT_API_URL`: public backend origin used at Astro build time. This is public and must never contain a secret.
 
@@ -87,6 +89,7 @@ Reports corpus availability and whether LLM/TTS credentials are configured. It n
 The system prompt in `llm.py` requires the assistant to:
 
 - answer only NWIS questions supported by retrieved public sources;
+- translate non-English questions into English for retrieval, then answer in the visitor's language;
 - cite the matching website pages or documents;
 - say when a detail is not published rather than guessing;
 - remain formal, friendly, concise, and practical;
