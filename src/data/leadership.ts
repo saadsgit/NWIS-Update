@@ -1,5 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import shobha from '@/assets/leadership/shobha-anand.png';
+import anisha from '@/assets/leadership/anisha-anand.png';
+import priyanka from '@/assets/leadership/priyanka-anand.png';
 import farida from '@/assets/leadership/farida-samman.png';
 import mubarak from '@/assets/leadership/mubarak-bubshait.jpg';
 import azra from '@/assets/leadership/azra-nayeem.jpg';
@@ -10,6 +12,8 @@ export type Message = { id: string; title: string; short: string; author?: strin
 
 export const leaders: Leader[] = [
   { id: 'ceo', name: 'Mrs. Shobha Anand', role: 'Chief Executive Officer', photo: shobha },
+  { id: 'director-anisha', name: 'Ms. Anisha Anand', role: 'Director', photo: anisha },
+  { id: 'director-priyanka', name: 'Ms. Priyanka Anand', role: 'Director', photo: priyanka },
   { id: 'principal-girls', name: 'Mrs. Farida Samman', role: 'Principal, Girls Section', photo: farida },
   { id: 'principal-boys', name: 'Mr. Mubarak H.K. Bubshait', role: 'Principal, Boys Section', photo: mubarak },
   { id: 'academic-director', name: 'Mrs. Azra Nayeem', role: 'Academic Director', photo: azra },
@@ -40,6 +44,32 @@ export const messages: Message[] = [
       'I am delighted to welcome you to the NWIS website, an invitation for everyone to experience a snapshot of the vibrancy of our school life. As we move into a boundary-less and interconnected world, the quantum of success has grown manifold. With success comes the attitude towards winning and the spirit of achievement, and education should aim to prepare the mindset for excellence.',
       'At New World, education expands beyond the horizon of scoring high marks. We have always believed that true education contributes to the overall development of the child. With the combined efforts of our hardworking and dedicated faculty and staff, and the support of our parents and students, we are confident New World will continue to provide the finest learning environment for students to grow into successful and morally upright human beings.',
       'In this pursuit of excellence, I appreciate our parents for supporting the school in every aspect, and I laud the relentless efforts of our teachers in bringing out the best in each child.',
+    ],
+  },
+  {
+    id: 'director-anisha',
+    title: 'Director’s Message',
+    short: 'Director (Anisha Anand)',
+    author: 'Ms. Anisha Anand',
+    greeting: 'Dear Parents and Students,',
+    body: [
+      'It is a privilege to welcome you to New World International School. Since 2002, our school has grown into a community of families from more than 50 nationalities, united by a shared belief that every child deserves an education that opens doors to the world.',
+      'A great school is never standing still. We continually invest in our classrooms, our facilities and our people, so that students learn with modern tools, in a safe environment, guided by teachers who are passionate about their subjects and devoted to their pupils.',
+      'We see parents as true partners in this journey. Your trust, your feedback and your involvement in school life help us grow stronger every year, and we are grateful for the warmth and support our families show us.',
+      'I look forward to working alongside you as we build on New World’s proud tradition and prepare our students to become confident, caring and capable citizens of tomorrow.',
+    ],
+  },
+  {
+    id: 'director-priyanka',
+    title: 'Director’s Message',
+    short: 'Director (Priyanka Anand)',
+    author: 'Ms. Priyanka Anand',
+    greeting: 'Dear Parents and Students,',
+    body: [
+      'Welcome to New World International School. I am delighted that you have taken the time to learn more about our school and the opportunities we offer every child who walks through our doors.',
+      'At NWIS, we believe that learning happens everywhere: in the classroom, on the sports field, on stage, in the library and in the friendships our students form. We encourage every student to try something new, discover their strengths and take pride in their achievements, however big or small.',
+      'The wellbeing of our students is at the heart of everything we do. When children feel happy, safe and valued, they become curious learners and kind members of their community. Our dedicated staff work every day to nurture exactly that.',
+      'Thank you to our students, parents and staff for making New World such a vibrant place to learn and grow. I look forward to celebrating many more successes together.',
     ],
   },
   {

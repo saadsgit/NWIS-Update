@@ -26,7 +26,7 @@ const leaderById = Object.fromEntries(leaders.map((l) => [l.id, l]));
   <section class="section">
     <div class="shell">
       <SectionHeading align="center" eyebrow="Our team" title="The people *leading NWIS*" />
-      <ul class="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-5" data-stagger>
+      <ul class="leader-grid" data-stagger>
         {
           leaders.map((l) => (
             <li>
