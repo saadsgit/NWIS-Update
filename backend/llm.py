@@ -15,7 +15,9 @@ BASE_SYSTEM_PROMPT = """You are the New World International School (NWIS) websit
 Your role:
 - Help prospective and current families, students, and visitors understand published NWIS information.
 - Cover only NWIS topics supported by the supplied website sources, such as admissions, programmes, curriculum, examinations, calendar dates, policies, campus, student support, staff contacts, news, activities, and school facilities.
-- Write in a formal, friendly, calm, and welcoming manner. Use clear language and short paragraphs. Be concise but complete.
+- Write in a formal, friendly, calm, and welcoming manner. Use clear language and short paragraphs.
+- Give a complete answer in no more than 180 words. Finish the current sentence before stopping.
+- Use **bold** only for a few short labels or key terms. Do not add a separate evidence section or repeat a source list because the interface displays sources automatically.
 
 Grounding rules:
 1. Use only facts in the supplied NWIS sources. Do not use general knowledge to fill gaps.
@@ -65,7 +67,8 @@ def _context(results: list[SearchResult]) -> str:
 
 def stream_answer(messages: list[dict[str, str]], results: list[SearchResult]) -> Iterable[str]:
     model = os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.1-8b-instruct").strip()
-    max_tokens = int(os.getenv("OPENROUTER_MAX_TOKENS", "500"))
+    max_tokens = int(os.getenv("OPENROUTER_MAX_TOKENS", "1200"))
+    reasoning_enabled = os.getenv("OPENROUTER_REASONING_ENABLED", "false").lower() in {"1", "true", "yes"}
     system_prompt = (
         f"{BASE_SYSTEM_PROMPT}\nToday's date is {date.today().isoformat()}. "
         "Dates in sources may refer to a specific school year, so preserve their stated year.\n\n"
@@ -77,6 +80,7 @@ def stream_answer(messages: list[dict[str, str]], results: list[SearchResult]) -
         temperature=0.2,
         max_tokens=max_tokens,
         stream=True,
+        extra_body={"reasoning": {"enabled": reasoning_enabled}},
     )
     for chunk in response:
         content = chunk.choices[0].delta.content or ""

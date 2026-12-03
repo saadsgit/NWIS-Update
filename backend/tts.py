@@ -8,6 +8,7 @@ import re
 import requests
 
 CITATION_RE = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
+MARKDOWN_BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
 
 
 class TTSConfigurationError(RuntimeError):
@@ -19,7 +20,8 @@ class TTSProviderError(RuntimeError):
 
 
 def clean_for_speech(text: str) -> str:
-    return CITATION_RE.sub("", text).strip()
+    without_citations = CITATION_RE.sub("", text)
+    return MARKDOWN_BOLD_RE.sub(r"\1", without_citations).strip()
 
 
 def request_speech(text: str) -> requests.Response:

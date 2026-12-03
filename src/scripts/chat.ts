@@ -56,6 +56,28 @@ function safeSourceUrl(value: string): URL | null {
   }
 }
 
+/** Render the assistant's limited **bold** syntax without accepting arbitrary HTML. */
+function renderAnswer(target: HTMLElement, value: string) {
+  target.replaceChildren();
+  const boldPattern = /\*\*([^*\n]+)\*\*/g;
+  let cursor = 0;
+  for (const match of value.matchAll(boldPattern)) {
+    const index = match.index ?? 0;
+    if (index > cursor) target.append(document.createTextNode(value.slice(cursor, index)));
+    const strong = document.createElement('strong');
+    strong.textContent = match[1];
+    target.append(strong);
+    cursor = index + match[0].length;
+  }
+  if (cursor < value.length) target.append(document.createTextNode(value.slice(cursor)));
+}
+
+function sourcesCitedBy(answer: string, sources: Source[]): Source[] {
+  const citations = new Set(Array.from(answer.matchAll(/\[(\d+)\]/g), (match) => Number(match[1])));
+  if (!citations.size) return sources.slice(0, 3);
+  return sources.filter((source) => source.citation && citations.has(source.citation));
+}
+
 export function initChat(signal: AbortSignal): () => void {
   const widget = document.querySelector<HTMLElement>('[data-chat-widget]');
   if (!widget) return () => {};
@@ -192,7 +214,8 @@ export function initChat(signal: AbortSignal): () => void {
     speaker.className = 'nwis-chat__speaker';
     speaker.textContent = message.role === 'user' ? 'You' : 'NWIS Assistant';
     const text = document.createElement('p');
-    text.textContent = message.content;
+    if (message.role === 'assistant') renderAnswer(text, message.content);
+    else text.textContent = message.content;
     article.append(speaker, text);
 
     if (!pending && message.role === 'assistant') {
@@ -279,13 +302,13 @@ export function initChat(signal: AbortSignal): () => void {
         const event = JSON.parse(dataLine) as StreamEvent;
         if (event.type === 'text' && typeof event.content === 'string') {
           answer += event.content;
-          pending.text.textContent = answer;
+          renderAnswer(pending.text, answer);
           messagesElement.scrollTop = messagesElement.scrollHeight;
         } else if (event.type === 'sources' && Array.isArray(event.sources)) {
           sourcesForAnswer = event.sources;
         } else if (event.type === 'done' && typeof event.full_text === 'string') {
           answer = event.full_text || answer;
-          pending.text.textContent = answer;
+          renderAnswer(pending.text, answer);
         } else if (event.type === 'error') {
           streamError = event.content || 'The chat service could not answer just now.';
         }
@@ -304,9 +327,10 @@ export function initChat(signal: AbortSignal): () => void {
       if (!answer.trim()) throw new Error('The chat service returned an empty answer.');
 
       pending.article.removeAttribute('aria-busy');
-      if (sourcesForAnswer.length) addSources(pending.article, sourcesForAnswer);
+      const citedSources = sourcesCitedBy(answer, sourcesForAnswer);
+      if (citedSources.length) addSources(pending.article, citedSources);
       addListenButton(pending.article, answer);
-      history.push({ role: 'assistant', content: answer, sources: sourcesForAnswer });
+      history.push({ role: 'assistant', content: answer, sources: citedSources });
       history = history.slice(-8);
       saveHistory(history);
       setStatus('Answer complete.');
