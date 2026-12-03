@@ -20,8 +20,19 @@ class TTSProviderError(RuntimeError):
 
 
 def clean_for_speech(text: str) -> str:
-    without_citations = CITATION_RE.sub("", text)
-    return MARKDOWN_BOLD_RE.sub(r"\1", without_citations).strip()
+    cleaned = MARKDOWN_BOLD_RE.sub(r"\1", CITATION_RE.sub("", text))
+    spoken_lines: list[str] = []
+    for raw_line in cleaned.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if re.fullmatch(r"\|?[\s:|-]+\|?", line) and "---" in line:
+            continue
+        if line.startswith("|") and line.endswith("|"):
+            line = "; ".join(cell.strip() for cell in line.strip("|").split("|") if cell.strip())
+        line = re.sub(r"^(?:[-*]|\d+\.)\s+", "", line)
+        spoken_lines.append(line)
+    return "\n".join(spoken_lines).strip()
 
 
 def request_speech(text: str) -> requests.Response:

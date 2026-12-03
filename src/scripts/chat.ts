@@ -56,9 +56,8 @@ function safeSourceUrl(value: string): URL | null {
   }
 }
 
-/** Render the assistant's limited **bold** syntax without accepting arbitrary HTML. */
-function renderAnswer(target: HTMLElement, value: string) {
-  target.replaceChildren();
+/** Render the assistant's small, safe Markdown subset without accepting HTML. */
+function appendInlineFormatting(target: HTMLElement, value: string) {
   const boldPattern = /\*\*([^*\n]+)\*\*/g;
   let cursor = 0;
   for (const match of value.matchAll(boldPattern)) {
@@ -70,6 +69,89 @@ function renderAnswer(target: HTMLElement, value: string) {
     cursor = index + match[0].length;
   }
   if (cursor < value.length) target.append(document.createTextNode(value.slice(cursor)));
+}
+
+function tableCells(line: string): string[] {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+}
+
+function isTableDivider(line: string): boolean {
+  const cells = tableCells(line);
+  return cells.length > 1 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+}
+
+function renderAnswer(target: HTMLElement, value: string) {
+  target.replaceChildren();
+  const lines = value.replace(/\r/g, '').split('\n');
+
+  for (let index = 0; index < lines.length; ) {
+    const line = lines[index].trim();
+    if (!line) {
+      index += 1;
+      continue;
+    }
+
+    if (line.includes('|') && index + 1 < lines.length && isTableDivider(lines[index + 1])) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'nwis-chat__table-wrap';
+      const table = document.createElement('table');
+      const head = document.createElement('thead');
+      const headingRow = document.createElement('tr');
+      for (const cell of tableCells(lines[index])) {
+        const heading = document.createElement('th');
+        appendInlineFormatting(heading, cell);
+        headingRow.append(heading);
+      }
+      head.append(headingRow);
+      table.append(head);
+      index += 2;
+
+      const body = document.createElement('tbody');
+      while (index < lines.length && lines[index].trim().includes('|')) {
+        const row = document.createElement('tr');
+        for (const cell of tableCells(lines[index])) {
+          const data = document.createElement('td');
+          appendInlineFormatting(data, cell);
+          row.append(data);
+        }
+        body.append(row);
+        index += 1;
+      }
+      table.append(body);
+      wrapper.append(table);
+      target.append(wrapper);
+      continue;
+    }
+
+    const listMatch = line.match(/^([-*]|\d+\.)\s+(.+)$/);
+    if (listMatch) {
+      const ordered = /\d+\./.test(listMatch[1]);
+      const list = document.createElement(ordered ? 'ol' : 'ul');
+      while (index < lines.length) {
+        const itemMatch = lines[index].trim().match(/^([-*]|\d+\.)\s+(.+)$/);
+        if (!itemMatch || /\d+\./.test(itemMatch[1]) !== ordered) break;
+        const item = document.createElement('li');
+        appendInlineFormatting(item, itemMatch[2]);
+        list.append(item);
+        index += 1;
+      }
+      target.append(list);
+      continue;
+    }
+
+    const paragraphLines = [line];
+    index += 1;
+    while (index < lines.length && lines[index].trim()) {
+      const next = lines[index].trim();
+      if (/^([-*]|\d+\.)\s+/.test(next)) break;
+      if (next.includes('|') && index + 1 < lines.length && isTableDivider(lines[index + 1])) break;
+      paragraphLines.push(next);
+      index += 1;
+    }
+    const paragraph = document.createElement('p');
+    appendInlineFormatting(paragraph, paragraphLines.join(' '));
+    target.append(paragraph);
+  }
 }
 
 function sourcesCitedBy(answer: string, sources: Source[]): Source[] {
@@ -205,7 +287,7 @@ export function initChat(signal: AbortSignal): () => void {
     container.append(actions);
   };
 
-  const createMessage = (message: ChatMessage, pending = false): { article: HTMLElement; text: HTMLParagraphElement } => {
+  const createMessage = (message: ChatMessage, pending = false): { article: HTMLElement; text: HTMLDivElement } => {
     const article = document.createElement('article');
     article.className = `nwis-chat__message nwis-chat__message--${message.role}`;
     if (pending) article.setAttribute('aria-busy', 'true');
@@ -213,7 +295,8 @@ export function initChat(signal: AbortSignal): () => void {
     const speaker = document.createElement('span');
     speaker.className = 'nwis-chat__speaker';
     speaker.textContent = message.role === 'user' ? 'You' : 'NWIS Assistant';
-    const text = document.createElement('p');
+    const text = document.createElement('div');
+    text.className = 'nwis-chat__answer';
     if (message.role === 'assistant') renderAnswer(text, message.content);
     else text.textContent = message.content;
     article.append(speaker, text);

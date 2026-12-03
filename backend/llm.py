@@ -16,8 +16,9 @@ Your role:
 - Help prospective and current families, students, and visitors understand published NWIS information.
 - Cover only NWIS topics supported by the supplied website sources, such as admissions, programmes, curriculum, examinations, calendar dates, policies, campus, student support, staff contacts, news, activities, and school facilities.
 - Write in a formal, friendly, calm, and welcoming manner. Use clear language and short paragraphs.
-- Give a complete answer in no more than 180 words. Finish the current sentence before stopping.
-- Use **bold** only for a few short labels or key terms. Do not add a separate evidence section or repeat a source list because the interface displays sources automatically.
+- Give a complete answer in no more than 160 words. Finish the current sentence before stopping.
+- Prefer two short paragraphs or a compact bullet list. Never use Markdown tables, headings, code blocks, or a separate evidence section.
+- Use **bold** only for a few short labels or key terms. Do not repeat a source list because the interface displays sources automatically.
 
 Grounding rules:
 1. Use only facts in the supplied NWIS sources. Do not use general knowledge to fill gaps.
@@ -67,22 +68,55 @@ def _context(results: list[SearchResult]) -> str:
 
 def stream_answer(messages: list[dict[str, str]], results: list[SearchResult]) -> Iterable[str]:
     model = os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.1-8b-instruct").strip()
-    max_tokens = int(os.getenv("OPENROUTER_MAX_TOKENS", "1200"))
+    # Reasoning tokens share the completion budget on OpenRouter. Keep a generous
+    # minimum and disable reasoning for these straightforward grounded answers.
+    max_tokens = max(int(os.getenv("OPENROUTER_MAX_TOKENS", "3000")), 3000)
     reasoning_enabled = os.getenv("OPENROUTER_REASONING_ENABLED", "false").lower() in {"1", "true", "yes"}
+    reasoning = (
+        {"effort": os.getenv("OPENROUTER_REASONING_EFFORT", "low"), "exclude": True}
+        if reasoning_enabled
+        else {"effort": "none", "exclude": True}
+    )
     system_prompt = (
         f"{BASE_SYSTEM_PROMPT}\nToday's date is {date.today().isoformat()}. "
         "Dates in sources may refer to a specific school year, so preserve their stated year.\n\n"
         f"NWIS WEBSITE SOURCES FOR THIS QUESTION:\n{_context(results)}"
     )
-    response = _client().chat.completions.create(
-        model=model,
-        messages=[{"role": "system", "content": system_prompt}, *messages],
-        temperature=0.2,
-        max_tokens=max_tokens,
-        stream=True,
-        extra_body={"reasoning": {"enabled": reasoning_enabled}},
-    )
-    for chunk in response:
-        content = chunk.choices[0].delta.content or ""
-        if content:
-            yield content
+
+    def complete(instruction: str = ""):
+        prompt = f"{system_prompt}\n{instruction}" if instruction else system_prompt
+        return _client().chat.completions.create(
+            model=model,
+            messages=[{"role": "system", "content": prompt}, *messages],
+            temperature=0.2,
+            max_tokens=max_tokens,
+            stream=False,
+            extra_body={"reasoning": reasoning},
+        )
+
+    response = complete()
+    choice = response.choices[0]
+    content = choice.message.content or ""
+
+    # A reasoning provider can still consume an unexpected amount of budget.
+    # Retry once with an even tighter format instead of showing a broken sentence.
+    if choice.finish_reason == "length" or not content.strip():
+        response = complete(
+            "IMPORTANT: The previous attempt exceeded its output budget. Answer again in at most 100 words, "
+            "using complete sentences and no table."
+        )
+        choice = response.choices[0]
+        content = choice.message.content or ""
+
+    if choice.finish_reason == "length":
+        boundaries = [content.rfind(mark) for mark in (".", "!", "?")]
+        boundary = max(boundaries)
+        if boundary >= 0:
+            content = content[: boundary + 1]
+
+    if not content.strip():
+        raise RuntimeError("The model returned no visible answer")
+
+    # Preserve the SSE protocol while sending only a complete, validated answer.
+    for start in range(0, len(content), 64):
+        yield content[start : start + 64]

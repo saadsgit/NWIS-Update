@@ -232,8 +232,64 @@ const apiBase = (import.meta.env.PUBLIC_CHAT_API_URL || '').replace(/\/+$/, '');
     color: white;
   }
 
-  .nwis-chat__message p {
+  .nwis-chat__answer {
+    display: grid;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .nwis-chat__answer p {
     white-space: pre-wrap;
+  }
+
+  .nwis-chat__answer :is(ul, ol) {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.2rem;
+  }
+
+  .nwis-chat__answer ul {
+    list-style: disc;
+  }
+
+  .nwis-chat__answer ol {
+    list-style: decimal;
+  }
+
+  .nwis-chat__table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+  }
+
+  .nwis-chat__table-wrap table {
+    width: 100%;
+    min-width: 30rem;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .nwis-chat__table-wrap :is(th, td) {
+    padding: 0.55rem 0.65rem;
+    border-right: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .nwis-chat__table-wrap th {
+    background: var(--color-blue-50);
+    color: var(--color-blue-900);
+  }
+
+  .nwis-chat__table-wrap tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .nwis-chat__table-wrap :is(th, td):last-child {
+    border-right: 0;
   }
 
   .nwis-chat__speaker {
