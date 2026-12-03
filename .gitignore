@@ -1,6 +1,10 @@
 node_modules/
 dist/
 .astro/
+.venv/
+__pycache__/
+*.py[cod]
 .env
 .env.*
+!.env.example
 .DS_Store
