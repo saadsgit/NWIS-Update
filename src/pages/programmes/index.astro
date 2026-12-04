@@ -1,6 +1,7 @@
 ---
 import { url } from '@/utils/url';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -64,7 +65,7 @@ const pathway = [
               aria-hidden="true"
               style={`view-transition-name: programme-${p.slug}`}
             >
-              <Image src={p.card} alt="" widths={[400, 560].filter((w) => w <= p.card.width)} sizes="(min-width: 1024px) 40vw, 92vw" class="zoom-img size-full object-cover" />
+              <Image src={p.card} alt="" {...coverImage(p.card, 4 / 3, '(min-width: 1024px) 40vw, 92vw')} class="zoom-img size-full object-cover" />
             </a>
             <div class="p-2 sm:p-4 lg:p-6">
               <span class="tag">{p.stage}</span>

@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import type { NewsItem } from '@/data/news';
 
 interface Props {
@@ -11,7 +12,6 @@ interface Props {
 }
 
 const { item, variant = 'default', headingLevel: Heading = 'h3', filterable = false } = Astro.props;
-const widths = [400, 640, 960].filter((w) => w <= item.image.width);
 ---
 
 {
@@ -21,8 +21,7 @@ const widths = [400, 640, 960].filter((w) => w <= item.image.width);
         <Image
           src={item.image}
           alt={item.imageAlt}
-          widths={widths}
-          sizes="(min-width: 1024px) 50vw, 92vw"
+          {...coverImage(item.image, 16 / 10, '(min-width: 1024px) 50vw, 92vw')}
           class="zoom-img absolute inset-0 size-full object-cover"
         />
       </div>
@@ -38,7 +37,7 @@ const widths = [400, 640, 960].filter((w) => w <= item.image.width);
   ) : variant === 'compact' ? (
     <article class="group flex gap-4" id={item.id}>
       <div class="relative size-24 flex-none overflow-hidden rounded-2xl bg-blue-100 sm:size-28">
-        <Image src={item.image} alt={item.imageAlt} widths={[240].filter((w) => w <= item.image.width)} sizes="112px" class="zoom-img size-full object-cover" />
+        <Image src={item.image} alt={item.imageAlt} {...coverImage(item.image, 1, '112px')} class="zoom-img size-full object-cover" />
       </div>
       <div class="min-w-0">
         <span class="tag">{item.tag}</span>
@@ -53,7 +52,7 @@ const widths = [400, 640, 960].filter((w) => w <= item.image.width);
       data-filter-item={filterable ? item.tag : undefined}
     >
       <div class="relative aspect-[16/10] overflow-hidden bg-blue-100">
-        <Image src={item.image} alt={item.imageAlt} widths={widths} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 45vw, 92vw" class="zoom-img size-full object-cover" />
+        <Image src={item.image} alt={item.imageAlt} {...coverImage(item.image, 16 / 10, '(min-width: 1024px) 26rem, (min-width: 640px) 45vw, 92vw')} class="zoom-img size-full object-cover" />
         <span class="tag absolute top-4 left-4 bg-white/95 shadow-soft-sm">{item.tag}</span>
       </div>
       <div class="flex flex-1 flex-col gap-2 p-6">

@@ -21,7 +21,7 @@ const full = await getImage({ src, width: Math.min(src.width, 1400), format: 'we
   <Image
     src={src}
     alt={alt}
-    widths={[360, 560].filter((w) => w <= src.width)}
+    widths={[...[360, 560, 800, 1200].filter((w) => w < src.width), src.width]}
     {sizes}
     class:list={['zoom-img size-full', fit === 'contain' ? 'object-contain' : 'object-cover']}
   />

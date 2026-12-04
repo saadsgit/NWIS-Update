@@ -2,6 +2,7 @@
 import { url } from '@/utils/url';
 import { initials } from '@/utils/text';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -67,7 +68,7 @@ const highlights = [
             <li>
               <a href={url(`/leadership/#${l.id}`)} class="group lift flex h-full flex-col items-center rounded-card border border-line bg-white p-5 pb-6 text-center no-underline" data-tilt="7">
                 <div class="portrait mb-5 aspect-[194/223] w-full max-w-[11rem]">
-                  <Image src={l.photo} alt={`Portrait of ${l.name}`} widths={[194]} sizes="11rem" class="size-full object-cover object-top" />
+                  <Image src={l.photo} alt={`Portrait of ${l.name}`} {...coverImage(l.photo, 194 / 223, '11rem')} class="size-full object-cover object-top" />
                 </div>
                 <strong class="leading-snug text-blue-900">{l.name}</strong>
                 <span class="mt-1 text-[0.875rem] text-muted">{l.role}</span>

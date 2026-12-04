@@ -2,6 +2,7 @@
 import { url } from '@/utils/url';
 import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -54,7 +55,7 @@ const overviewTitle = p.slug === 'kindergarten' ? 'A joyful, *nurturing* start' 
       </div>
       <div class="relative">
         <div class="orbit-alt aspect-[4/3.4] shadow-soft" data-reveal="clip">
-          <Image src={p.extra} alt={p.extraAlt} widths={[560, 900, 1500].filter((w) => w <= p.extra.width)} sizes="(min-width: 1024px) 36vw, 92vw" />
+          <Image src={p.extra} alt={p.extraAlt} {...coverImage(p.extra, 4 / 3.4, '(min-width: 1024px) 36vw, 92vw')} />
         </div>
         <div class="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white p-4 pr-5 shadow-soft-lg sm:-left-6" data-reveal="scale">
           <span class="grid size-11 place-items-center rounded-xl bg-blue-700 text-white"><Icon name="calendar-check" size={22} /></span>

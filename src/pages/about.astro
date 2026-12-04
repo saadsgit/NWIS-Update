@@ -1,6 +1,7 @@
 ---
 import { url } from '@/utils/url';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -62,10 +63,10 @@ const facts = [
       </div>
       <div class="relative pb-16 pl-10 sm:pl-14">
         <div class="orbit aspect-[4/3] shadow-soft" data-reveal="clip">
-          <Image src={photoA} alt="An NWIS student speaking at the NWIS Model United Nations conference" widths={[400, 548]} sizes="(min-width: 1024px) 32vw, 80vw" />
+          <Image src={photoA} alt="An NWIS student speaking at the NWIS Model United Nations conference" {...coverImage(photoA, 4 / 3, '(min-width: 1024px) 32vw, 80vw')} />
         </div>
         <div class="orbit-alt absolute bottom-0 left-0 aspect-[4/3] w-[56%] border-[6px] border-white shadow-soft-lg" data-reveal="clip">
-          <Image src={photoB} alt="Kindergarten children reading in the school library" widths={[400, 560]} sizes="(min-width: 1024px) 18vw, 50vw" />
+          <Image src={photoB} alt="Kindergarten children reading in the school library" {...coverImage(photoB, 4 / 3, '(min-width: 1024px) 18vw, 50vw')} />
         </div>
       </div>
     </div>

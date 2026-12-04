@@ -1,6 +1,7 @@
 ---
 import { url } from '@/utils/url';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -136,7 +137,7 @@ const next = [
         </div>
       </div>
       <div class="orbit aspect-[4/3]" data-reveal="clip">
-        <Image src={kgPlay} alt="Kindergarten children playing with building toys" widths={[400, 544]} sizes="(min-width: 1024px) 40vw, 92vw" />
+        <Image src={kgPlay} alt="Kindergarten children playing with building toys" {...coverImage(kgPlay, 4 / 3, '(min-width: 1024px) 40vw, 92vw')} />
       </div>
     </div>
   </section>
