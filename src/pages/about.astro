@@ -22,6 +22,41 @@ const aims = [
   'Ensure that every child matters and develops the successful learning needed for the next stage of education.',
 ];
 
+// How NWIS contributes to Saudi Vision 2030. Each point restates something
+// the school already publishes elsewhere on this site; keep it that way.
+const vision2030 = [
+  {
+    icon: 'brain-circuit',
+    title: 'Future skills, every day',
+    text: 'Critical thinking, problem solving, collaboration and adaptability are built into lessons, with STEM and STEAM from Kindergarten onwards.',
+  },
+  {
+    icon: 'sprout',
+    title: 'A strong start in the early years',
+    text: 'A play-based Kindergarten from KG 1 gives children the foundations for lifelong learning, a priority of the Vision’s education programme.',
+  },
+  {
+    icon: 'monitor-smartphone',
+    title: 'Digital learning',
+    text: 'Smart boards in every classroom, computer and science labs, and the NWIS EdConnect LMS prepare students for a digital economy.',
+  },
+  {
+    icon: 'globe',
+    title: 'Globally competitive graduates',
+    text: 'Cambridge and Pearson Edexcel qualifications, with NWIS students achieving some of the highest marks in the world and the Middle East.',
+  },
+  {
+    icon: 'award',
+    title: 'Recognised in the Kingdom',
+    text: 'The ETEC Excellence Award in every division, recognition from Mawhiba, and first place at the PMU Youth Symposium.',
+  },
+  {
+    icon: 'briefcase-business',
+    title: 'Ready for university and work',
+    text: 'Career counselling, university visits and webinars help seniors choose their next step with confidence.',
+  },
+];
+
 const facts = [
   { icon: 'badge-check', title: 'Accredited by Cognia', text: 'Rigorous international quality standards, reviewed continuously.' },
   { icon: 'book-open', title: 'British curriculum', text: 'Aligned with Cambridge Checkpoints and tailored to our community in Saudi Arabia.' },
@@ -41,6 +76,45 @@ const facts = [
     imageAlt="Girls working at their desks in a bright NWIS classroom"
     imagePosition="56% center"
   />
+
+  <section class="section on-blue grain relative isolate overflow-hidden bg-blue-900" id="vision-2030" aria-labelledby="vision-2030-title">
+    <div class="pointer-events-none absolute -top-40 -right-40 -z-10 w-[44rem] text-sky-400/20" aria-hidden="true" data-parallax="10"><GlobeLines /></div>
+    <div class="shell">
+      <div class="grid gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-end lg:gap-16">
+        <SectionHeading
+          id="vision-2030-title"
+          eyebrow="Saudi Vision 2030"
+          title="Preparing students for the *Kingdom’s future*"
+          class="mb-0!"
+        />
+        <div class="grid gap-4" data-stagger>
+          <p class="lead">
+            Saudi Vision 2030 is the Kingdom’s national plan, launched in 2016, to build a vibrant society, a thriving economy and an ambitious nation.
+          </p>
+          <p>
+            Education is at its heart. Through the Human Capability Development Program, the Vision aims to give every young person the values, core skills and future skills to compete globally and keep learning throughout life. NWIS is actively working towards these goals.
+          </p>
+        </div>
+      </div>
+
+      <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+        {
+          vision2030.map((v) => (
+            <li class="spotlight flex flex-col gap-3 rounded-2xl border border-white/12 bg-white/5 p-6 transition-colors duration-300 hover:border-white/25 hover:bg-white/10" data-spotlight>
+              <Icon name={v.icon} size={28} class="text-sky-300" />
+              <h3 class="text-lg">{v.title}</h3>
+              <p class="text-[0.9375rem] text-white/75">{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-10 flex flex-wrap gap-3" data-reveal>
+        <a href={url('/accolades/')} class="btn btn-white">See our accolades <Icon name="arrow-right" /></a>
+        <a href="https://www.vision2030.gov.sa/" class="btn btn-ghost" target="_blank" rel="noopener">About Vision 2030 <Icon name="external-link" /></a>
+      </div>
+    </div>
+  </section>
 
   <section class="section">
     <div class="shell grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
