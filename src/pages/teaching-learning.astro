@@ -1,6 +1,7 @@
 ---
 import { url } from '@/utils/url';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -49,7 +50,7 @@ const skills = [
         </ul>
       </div>
       <div class="orbit aspect-[4/3]" data-reveal="clip">
-        <Image src={smart} alt="Primary students working on laptops in the computer lab" widths={[640, 960, 1520]} sizes="(min-width: 1024px) 44vw, 92vw" style="object-position: 40% center" />
+        <Image src={smart} alt="Primary students working on laptops in the computer lab" {...coverImage(smart, 4 / 3, '(min-width: 1024px) 44vw, 92vw')} style="object-position: 40% center" />
       </div>
     </div>
   </section>
@@ -78,7 +79,7 @@ const skills = [
   <section class="section">
     <div class="shell grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
       <div class="orbit-alt aspect-[4/3] lg:order-2" data-reveal="clip">
-        <Image src={safe} alt="Primary students presenting to their class" widths={[400, 546]} sizes="(min-width: 1024px) 44vw, 92vw" />
+        <Image src={safe} alt="Primary students presenting to their class" {...coverImage(safe, 4 / 3, '(min-width: 1024px) 44vw, 92vw')} />
       </div>
       <div>
         <SectionHeading

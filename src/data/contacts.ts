@@ -16,8 +16,8 @@ export const contactGroups: ContactGroup[] = [
     title: 'School Management',
     people: [
       { name: 'Ms. Shobha Anand', role: 'CEO', phone: MAIN, email: 'shobha@newworldschool.com.sa', leaderId: 'ceo' },
-      { name: 'Ms. Anisha Anand', role: 'Director', phone: MAIN, email: 'anisha@newworldschool.com.sa' },
-      { name: 'Ms. Priyanka Anand', role: 'Director', phone: MAIN, email: 'priyanka@newworldschool.com.sa' },
+      { name: 'Ms. Anisha Anand', role: 'Director', phone: MAIN, email: 'anisha@newworldschool.com.sa', leaderId: 'director-anisha' },
+      { name: 'Ms. Priyanka Anand', role: 'Director', phone: MAIN, email: 'priyanka@newworldschool.com.sa', leaderId: 'director-priyanka' },
     ],
   },
   {

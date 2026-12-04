@@ -1,6 +1,7 @@
 ---
 import { url } from '@/utils/url';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
@@ -26,13 +27,13 @@ const leaderById = Object.fromEntries(leaders.map((l) => [l.id, l]));
   <section class="section">
     <div class="shell">
       <SectionHeading align="center" eyebrow="Our team" title="The people *leading NWIS*" />
-      <ul class="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-5" data-stagger>
+      <ul class="leader-grid" data-stagger>
         {
           leaders.map((l) => (
             <li>
               <a href={`#${l.id}`} class="group lift flex h-full flex-col items-center rounded-card border border-line bg-white p-5 pb-6 text-center no-underline" data-message-link={l.id} data-tilt="7">
                 <div class="portrait mb-5 aspect-[194/223] w-full max-w-[11rem]">
-                  <Image src={l.photo} alt={`Portrait of ${l.name}`} widths={[194]} sizes="11rem" class="size-full object-cover object-top" />
+                  <Image src={l.photo} alt={`Portrait of ${l.name}`} {...coverImage(l.photo, 194 / 223, '11rem')} class="size-full object-cover object-top" />
                 </div>
                 <strong class="leading-snug text-blue-900">{l.name}</strong>
                 <span class="mt-1 text-[0.875rem] text-muted">{l.role}</span>

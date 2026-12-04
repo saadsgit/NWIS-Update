@@ -6,6 +6,7 @@
 import { initMotion } from './motion';
 import { initOnce, initPage } from './ui';
 import { initGlobes } from './globe';
+import { initChat } from './chat';
 
 declare global {
   interface Window {
@@ -34,6 +35,12 @@ function boot() {
     teardown.push(initPage(controller.signal));
   } catch (error) {
     console.error('[nwis] interface setup failed', error);
+  }
+
+  try {
+    teardown.push(initChat(controller.signal));
+  } catch (error) {
+    console.error('[nwis] chat setup failed', error);
   }
 
   try {

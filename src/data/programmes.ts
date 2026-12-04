@@ -2,10 +2,10 @@ import type { ImageMetadata } from 'astro';
 import kgCard from '@/assets/photos/kg-numbers.jpg';
 import kgBanner from '@/assets/photos/kg-art.jpg';
 import kgExtra from '@/assets/photos/kg-playground.jpg';
-import primaryCard from '@/assets/photos/primary-group.jpg';
+import primaryCard from '@/assets/photos/primary-readers.jpg';
 import primaryBanner from '@/assets/photos/computer-lab-boys.jpg';
 import primaryExtra from '@/assets/photos/primary-presentation.jpg';
-import middleCard from '@/assets/photos/middle-girls.jpg';
+import middleCard from '@/assets/photos/middle-science-project.jpg';
 import middleBanner from '@/assets/photos/computer-lab-teacher.jpg';
 import middleExtra from '@/assets/photos/classroom-girls.jpg';
 import highCard from '@/assets/photos/high-smartboard.jpg';
@@ -18,6 +18,8 @@ export type Programme = {
   stage: string;
   summary: string;
   card: ImageMetadata;
+  /** CSS object-position for the card photo where the default centre crop misses the subject. */
+  cardPosition?: string;
   banner: ImageMetadata;
   extra: ImageMetadata;
   extraAlt: string;
@@ -55,6 +57,7 @@ export const programmes: Programme[] = [
     stage: 'Cambridge Primary',
     summary: 'Confident, responsible, reflective, innovative and engaged learners, with excellent foundations in every subject.',
     card: primaryCard,
+    cardPosition: 'center top',
     banner: primaryBanner,
     extra: primaryExtra,
     extraAlt: 'Primary students presenting their work to the class',
@@ -77,6 +80,7 @@ export const programmes: Programme[] = [
     stage: 'Ages 11 – 14',
     summary: 'A clear path to secondary study that builds independence, creativity and personal wellbeing.',
     card: middleCard,
+    cardPosition: '50% 40%',
     banner: middleBanner,
     extra: middleExtra,
     extraAlt: 'Middle school students working in a bright classroom',

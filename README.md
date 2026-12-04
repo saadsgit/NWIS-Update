@@ -16,6 +16,19 @@ npm run preview  # serve the production build locally
 npm run check    # type-check all pages and components
 ```
 
+## Grounded school chatbot
+
+The site-wide **Ask NWIS** widget is mounted from `src/layouts/BaseLayout.astro`. It calls the separate Flask service in `backend/`, which retrieves relevant text from a generated corpus of all rendered site pages and public PDFs before asking the language model to answer. Answers include links to the source pages. Unrelated questions are declined politely, and speech is available on demand through Fish Audio.
+
+The Astro site is static and cannot hold API keys or run RAG itself. Set `PUBLIC_CHAT_API_URL` to the deployed backend's HTTPS origin when building the site. Keep `OPENROUTER_API_KEY` and `FISH_AUDIO_API_KEY` only in the backend environment. See [`backend/README.md`](backend/README.md) for corpus generation, local setup, environment variables, API details and production deployment.
+
+After changing public content, rebuild and regenerate the checked-in corpus:
+
+```bash
+npm run build
+python backend/ingest.py
+```
+
 ### Viewing in VS Code
 
 1. Clone the repo and open the folder in VS Code (**File → Open Folder…**).
@@ -149,6 +162,7 @@ The site is served from a sub-folder named after the repository, for example `ht
 
 - `SITE_URL`: the origin, used for canonical URLs and social image links (default `https://www.newworldschool.com.sa`).
 - `BASE_PATH`: the sub-folder (default `/`).
+- `PUBLIC_CHAT_API_URL`: set this GitHub Actions repository variable to the deployed chatbot backend's HTTPS origin. If it is empty, the widget explains that chat is not connected rather than sending questions anywhere.
 
 Internal links and `public/` file URLs go through the `url()` helper in `src/utils/url.ts`, which adds the base path. Use it for any new root-relative link, for example `href={url('/about/')}`.
 

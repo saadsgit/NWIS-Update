@@ -1,0 +1,12 @@
+// Cloudflare Workers static hosting for the Astro site.
+// The site is fully static: `npm run build` writes it to ./dist and
+// `npx wrangler deploy` uploads that folder. No Worker code is needed.
+{
+  "name": "nwis-website",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": "./dist",
+    // Serve dist/404.html for unknown URLs, with a real 404 status.
+    "not_found_handling": "404-page"
+  }
+}

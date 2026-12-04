@@ -1,0 +1,469 @@
+---
+import Icon from '@/components/Icon.astro';
+import { url } from '@/utils/url';
+
+const apiBase = (import.meta.env.PUBLIC_CHAT_API_URL || '').replace(/\/+$/, '');
+---
+
+<div class="nwis-chat" data-chat-widget data-api-base={apiBase}>
+  <button
+    type="button"
+    class="nwis-chat__launcher"
+    aria-expanded="false"
+    aria-controls="nwis-chat-panel"
+    data-chat-open
+  >
+    <Icon name="message-circle" size={23} />
+    <span>Ask NWIS</span>
+  </button>
+
+  <section
+    id="nwis-chat-panel"
+    class="nwis-chat__panel"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="nwis-chat-title"
+    hidden
+    data-chat-panel
+  >
+    <header class="nwis-chat__header">
+      <span class="nwis-chat__mark" aria-hidden="true"><Icon name="school" size={21} /></span>
+      <span class="min-w-0 flex-1">
+        <strong id="nwis-chat-title">NWIS Website Assistant</strong>
+        <small>Answers from our published school information</small>
+      </span>
+      <button type="button" class="nwis-chat__icon-button" aria-label="Clear conversation" title="Clear conversation" data-chat-clear>
+        <Icon name="rotate-ccw" size={18} />
+      </button>
+      <button type="button" class="nwis-chat__icon-button" aria-label="Close chat" data-chat-close>
+        <Icon name="x" size={20} />
+      </button>
+    </header>
+
+    <div class="nwis-chat__messages" data-chat-messages tabindex="0">
+      <article class="nwis-chat__message nwis-chat__message--assistant">
+        <span class="nwis-chat__speaker">NWIS Assistant</span>
+        <p>Hello. I can help with admissions, programmes, school dates, facilities, student support, and contact information.</p>
+      </article>
+    </div>
+
+    <div class="nwis-chat__suggestions" data-chat-suggestions aria-label="Suggested questions">
+      <button type="button" data-chat-suggestion="How do I apply for admission?">How do I apply?</button>
+      <button type="button" data-chat-suggestion="What programmes does NWIS offer?">Programmes</button>
+      <button type="button" data-chat-suggestion="How can I contact the school?">Contact NWIS</button>
+    </div>
+
+    <p class="nwis-chat__status" role="status" aria-live="polite" data-chat-status></p>
+
+    <form class="nwis-chat__form" data-chat-form>
+      <label class="sr-only" for="nwis-chat-input">Ask a question about New World International School</label>
+      <textarea
+        id="nwis-chat-input"
+        name="message"
+        rows="1"
+        maxlength="2000"
+        placeholder="Ask about NWIS…"
+        autocomplete="off"
+        data-chat-input
+      ></textarea>
+      <button type="submit" aria-label="Send question" data-chat-send>
+        <Icon name="send" size={19} />
+      </button>
+    </form>
+
+    <p class="nwis-chat__notice">
+      This assistant uses public website information and may make mistakes. For personal or urgent matters,
+      <a href={url('/contact/')}>contact the school</a>.
+    </p>
+  </section>
+</div>
+
+<style is:global>
+  .nwis-chat {
+    display: none;
+  }
+
+  .js .nwis-chat {
+    display: block;
+  }
+
+  .nwis-chat__launcher {
+    position: fixed;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 80;
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.75rem 1.1rem;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 999px;
+    background: var(--color-blue-700);
+    color: white;
+    box-shadow: 0 14px 38px -12px rgb(5 10 61 / 0.65);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    transition: background-color 0.2s, translate 0.25s var(--ease-out), box-shadow 0.25s;
+  }
+
+  .nwis-chat__launcher:hover {
+    background: var(--color-blue-600);
+    color: white;
+    translate: 0 -2px;
+    box-shadow: 0 18px 42px -12px rgb(5 10 61 / 0.75);
+  }
+
+  .nwis-chat__launcher:focus-visible {
+    outline-color: var(--color-sun);
+  }
+
+  .nwis-chat__panel {
+    position: fixed;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 4.25rem);
+    z-index: 80;
+    width: min(25rem, calc(100vw - 2.5rem));
+    max-height: min(43rem, calc(100dvh - 7rem));
+    overflow: hidden;
+    border: 1px solid var(--color-blue-100);
+    border-radius: 1.35rem;
+    background: white;
+    box-shadow: 0 26px 70px -22px rgb(5 10 61 / 0.58);
+  }
+
+  .nwis-chat__panel:not([hidden]) {
+    display: grid;
+    grid-template-rows: auto minmax(11rem, 1fr) auto auto auto auto;
+  }
+
+  .nwis-chat__header {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.9rem 0.85rem 0.9rem 1rem;
+    background: var(--color-blue-900);
+    color: white;
+  }
+
+  .nwis-chat__header strong,
+  .nwis-chat__header small {
+    display: block;
+  }
+
+  .nwis-chat__header strong {
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nwis-chat__header small {
+    margin-top: 0.15rem;
+    color: rgb(255 255 255 / 0.7);
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .nwis-chat__mark {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: white;
+    color: var(--color-blue-700);
+  }
+
+  .nwis-chat__icon-button {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgb(255 255 255 / 0.78);
+  }
+
+  .nwis-chat__icon-button:hover {
+    background: rgb(255 255 255 / 0.12);
+    color: white;
+  }
+
+  .nwis-chat__icon-button:focus-visible {
+    outline-color: var(--color-sun);
+  }
+
+  .nwis-chat__messages {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.85rem;
+    overflow-y: auto;
+    padding: 1rem;
+    background: var(--color-blue-50);
+    overscroll-behavior: contain;
+    scrollbar-color: var(--color-blue-200) transparent;
+  }
+
+  .nwis-chat__message {
+    max-width: 91%;
+    align-self: flex-start;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.3rem 1rem 1rem;
+    background: white;
+    box-shadow: var(--shadow-soft-sm);
+    color: var(--color-ink);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .nwis-chat__message--user {
+    align-self: flex-end;
+    border-color: var(--color-blue-700);
+    border-radius: 1rem 0.3rem 1rem 1rem;
+    background: var(--color-blue-700);
+    color: white;
+  }
+
+  .nwis-chat__answer {
+    display: grid;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .nwis-chat__answer p {
+    white-space: pre-wrap;
+  }
+
+  .nwis-chat__answer :is(ul, ol) {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.2rem;
+  }
+
+  .nwis-chat__answer ul {
+    list-style: disc;
+  }
+
+  .nwis-chat__answer ol {
+    list-style: decimal;
+  }
+
+  .nwis-chat__table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+  }
+
+  .nwis-chat__table-wrap table {
+    width: 100%;
+    min-width: 30rem;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .nwis-chat__table-wrap :is(th, td) {
+    padding: 0.55rem 0.65rem;
+    border-right: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .nwis-chat__table-wrap th {
+    background: var(--color-blue-50);
+    color: var(--color-blue-900);
+  }
+
+  .nwis-chat__table-wrap tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .nwis-chat__table-wrap :is(th, td):last-child {
+    border-right: 0;
+  }
+
+  .nwis-chat__speaker {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-blue-700);
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .nwis-chat__message--user .nwis-chat__speaker {
+    color: rgb(255 255 255 / 0.72);
+  }
+
+  .nwis-chat__sources {
+    margin-top: 0.65rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .nwis-chat__sources strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.72rem;
+  }
+
+  .nwis-chat__sources ul {
+    display: grid;
+    gap: 0.2rem;
+    padding-left: 1rem;
+    list-style: disc;
+  }
+
+  .nwis-chat__sources a {
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+
+  .nwis-chat__actions {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+
+  .nwis-chat__listen {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--color-blue-200);
+    border-radius: 999px;
+    background: white;
+    color: var(--color-blue-700);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .nwis-chat__listen:hover {
+    border-color: var(--color-blue-400);
+    background: var(--color-blue-50);
+  }
+
+  .nwis-chat__suggestions {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding: 0.7rem 0.85rem 0.15rem;
+    background: white;
+    scrollbar-width: none;
+  }
+
+  .nwis-chat__suggestions button {
+    min-height: 2.25rem;
+    flex: none;
+    padding: 0.42rem 0.7rem;
+    border: 1px solid var(--color-blue-200);
+    border-radius: 999px;
+    background: white;
+    color: var(--color-blue-700);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .nwis-chat__suggestions button:hover {
+    background: var(--color-blue-50);
+    border-color: var(--color-blue-400);
+  }
+
+  .nwis-chat__status {
+    min-height: 1.45rem;
+    padding: 0.2rem 1rem 0;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+
+  .nwis-chat__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem 0.7rem;
+    background: white;
+  }
+
+  .nwis-chat__form textarea {
+    min-height: 2.85rem;
+    max-height: 7rem;
+    resize: none;
+    padding: 0.68rem 0.8rem;
+    border: 1px solid var(--color-blue-200);
+    border-radius: 0.85rem;
+    background: white;
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .nwis-chat__form textarea:focus {
+    border-color: var(--color-blue-700);
+    outline: 2px solid var(--color-blue-100);
+    outline-offset: 1px;
+  }
+
+  .nwis-chat__form button {
+    display: grid;
+    width: 2.85rem;
+    height: 2.85rem;
+    place-items: center;
+    border: 0;
+    border-radius: 0.85rem;
+    background: var(--color-blue-700);
+    color: white;
+  }
+
+  .nwis-chat__form button:hover {
+    background: var(--color-blue-600);
+  }
+
+  .nwis-chat__form button:disabled,
+  .nwis-chat__form textarea:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+  }
+
+  .nwis-chat__notice {
+    padding: 0 0.9rem 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+
+  @media (max-width: 40rem) {
+    .nwis-chat__launcher {
+      right: max(0.8rem, env(safe-area-inset-right));
+      bottom: max(0.8rem, env(safe-area-inset-bottom));
+    }
+
+    .nwis-chat__panel {
+      right: max(0.7rem, env(safe-area-inset-right));
+      bottom: calc(max(0.8rem, env(safe-area-inset-bottom)) + 4.15rem);
+      left: max(0.7rem, env(safe-area-inset-left));
+      width: auto;
+      max-height: calc(100dvh - 6rem - env(safe-area-inset-top));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nwis-chat__launcher {
+      transition: none;
+    }
+  }
+</style>

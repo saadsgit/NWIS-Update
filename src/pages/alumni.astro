@@ -31,7 +31,7 @@ import hero from '@/assets/photos/chemistry-lab.jpg';
           alumniStories.map((s) => (
             <li class="lift group grid gap-6 rounded-card border border-line bg-white p-6 sm:grid-cols-[auto_1fr] sm:p-8">
               <div class="portrait h-32 w-28">
-                <Image src={s.photo} alt={`Portrait of ${s.name}`} widths={[160, 320].filter((w) => w <= s.photo.width)} sizes="112px" class="size-full object-cover object-top" />
+                <Image src={s.photo} alt={`Portrait of ${s.name}`} widths={[...[160, 240].filter((w) => w < Math.min(s.photo.width, 336)), Math.min(s.photo.width, 336)]} sizes="112px" class="size-full object-cover object-top" />
               </div>
               <div>
                 <span class="block h-8 font-serif text-[4rem] leading-[0.9] text-blue-200 transition-colors duration-500 group-hover:text-blue-700" aria-hidden="true">

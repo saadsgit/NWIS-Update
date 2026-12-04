@@ -8,6 +8,7 @@ import { url } from '@/utils/url';
 import { accentParts, plainText } from '@/utils/text';
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import Icon from './Icon.astro';
 import GlobeLines from './GlobeLines.astro';
 
@@ -27,7 +28,6 @@ interface Props {
 
 const { title, eyebrow, lead, image, imageAlt = '', imagePosition = 'center', crumbs = [], transitionName, size = 'default' } = Astro.props;
 const parts = accentParts(title);
-const widths = image ? [640, 960, 1280].filter((w) => w <= image.width) : [];
 ---
 
 <section class="on-blue grain relative isolate overflow-hidden bg-blue-700" data-hero>
@@ -94,8 +94,7 @@ const widths = image ? [640, 960, 1280].filter((w) => w <= image.width) : [];
             <Image
               src={image}
               alt={imageAlt}
-              widths={widths}
-              sizes="(min-width: 1024px) 44vw, 92vw"
+              {...coverImage(image, 5 / 4.4, '(min-width: 1024px) 44vw, 92vw')}
               loading="eager"
               fetchpriority="high"
               style={`object-position: ${imagePosition}`}

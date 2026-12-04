@@ -1,6 +1,7 @@
 ---
 import { url } from '@/utils/url';
 import { Image } from 'astro:assets';
+import { coverImage } from '@/utils/image';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
 import Email from '@/components/Email.astro';
@@ -18,7 +19,7 @@ import { news } from '@/data/news';
 import { galleryAlbums } from '@/data/gallery';
 import { globeCaption } from '@/data/globe';
 import heroMain from '@/assets/photos/reading-together.jpg';
-import welcomePhoto from '@/assets/photos/classroom-smile.jpg';
+import welcomePhoto from '@/assets/photos/welcome-stem.jpg';
 
 const years = new Date().getFullYear() - site.founded;
 
@@ -116,8 +117,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
             <Image
               src={heroMain}
               alt="An NWIS high school student reading with a younger pupil"
-              widths={[240, 400]}
-              sizes="11rem"
+              {...coverImage(heroMain, 1, '11rem')}
               loading="eager"
               class="size-full object-cover"
               style="object-position: 60% center"
@@ -161,7 +161,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
 
       <div class="relative">
         <div class="orbit-alt aspect-[4/4.6]" data-reveal="clip">
-          <Image src={welcomePhoto} alt="A smiling primary student at her desk" widths={[480, 760, 1040]} sizes="(min-width: 1024px) 34vw, 92vw" style="object-position: 38% center" />
+          <Image src={welcomePhoto} alt="Two students showing a LEGO robotics model they built from a design on a tablet" {...coverImage(welcomePhoto, 4 / 4.6, '(min-width: 1024px) 34vw, 92vw')} style="object-position: 50% 25%" />
         </div>
         <div class="absolute -bottom-6 -left-2 grid size-36 place-items-center rounded-full border-[6px] border-white bg-blue-700 text-center text-white shadow-soft-lg sm:-left-8" data-reveal="scale">
           <span>
@@ -200,7 +200,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
               <li>
                 <a href={url(`/programmes/${p.slug}/`)} class="group lift flex h-full flex-col overflow-hidden rounded-card border border-line bg-white no-underline shadow-soft-sm" data-tilt="5">
                   <div class="relative aspect-[4/3] overflow-hidden bg-blue-100" style={`view-transition-name: programme-${p.slug}`}>
-                    <Image src={p.card} alt="" widths={[400, 560].filter((w) => w <= p.card.width)} sizes="(min-width: 1024px) 19rem, (min-width: 640px) 45vw, 92vw" class="zoom-img size-full object-cover" />
+                    <Image src={p.card} alt="" {...coverImage(p.card, 4 / 3, '(min-width: 1024px) 19rem, (min-width: 640px) 45vw, 92vw')} class="zoom-img size-full object-cover" style={`object-position: ${p.cardPosition ?? 'center'}`} />
                     <span class="tag absolute bottom-4 left-4 bg-white/95 shadow-soft-sm">{p.stage}</span>
                   </div>
                   <div class="flex flex-1 flex-col p-6">
@@ -258,7 +258,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
         <a href={url(`/news/#${featured.id}`)} class="group lift block overflow-hidden rounded-[1.75rem] border border-line bg-white no-underline shadow-soft-sm" data-reveal data-tilt="3">
           <div class="grid sm:grid-cols-[1fr_1.1fr]">
             <div class="relative aspect-[16/10] overflow-hidden bg-blue-100 sm:aspect-auto">
-              <Image src={featured.image} alt={featured.imageAlt} widths={[400, 640, 960]} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 45vw, 92vw" class="zoom-img absolute inset-0 size-full object-cover" />
+              <Image src={featured.image} alt={featured.imageAlt} {...coverImage(featured.image, 16 / 10, '(min-width: 1024px) 26rem, (min-width: 640px) 45vw, 92vw')} class="zoom-img absolute inset-0 size-full object-cover" />
             </div>
             <div class="flex flex-col gap-3 p-7">
               <span class="flex flex-wrap items-center gap-2"><span class="tag">{featured.tag}</span><span class="text-[0.8125rem] font-semibold text-muted">{featured.period}</span></span>
@@ -341,7 +341,7 @@ const latestAlbums = galleryAlbums.slice(0, 5);
                 class:list={['group relative block h-full min-h-40 overflow-hidden rounded-2xl text-white no-underline', i === 0 && 'min-h-64']}
                 data-tilt={i === 0 ? '3' : '5'}
               >
-                <Image src={a.cover} alt="" widths={[400, 560]} sizes="(min-width: 768px) 25vw, 50vw" class="zoom-img absolute inset-0 size-full object-cover" />
+                <Image src={a.cover} alt="" {...coverImage(a.cover, 1, '(min-width: 768px) 25vw, 50vw')} class="zoom-img absolute inset-0 size-full object-cover" />
                 <span class="absolute inset-0 bg-[linear-gradient(0deg,rgb(5_10_61/0.8),transparent_60%)] transition-opacity duration-500 group-hover:opacity-90" />
                 <span class="absolute inset-x-4 bottom-4 flex items-center justify-between gap-2 font-semibold">
                   <span class="transition-transform duration-500 ease-out group-hover:-translate-y-1">{a.title}</span>
