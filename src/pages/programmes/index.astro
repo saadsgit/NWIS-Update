@@ -65,7 +65,7 @@ const pathway = [
               aria-hidden="true"
               style={`view-transition-name: programme-${p.slug}`}
             >
-              <Image src={p.card} alt="" {...coverImage(p.card, 4 / 3, '(min-width: 1024px) 40vw, 92vw')} class="zoom-img size-full object-cover" />
+              <Image src={p.card} alt="" {...coverImage(p.card, 4 / 3, '(min-width: 1024px) 40vw, 92vw')} class="zoom-img size-full object-cover" style={`object-position: ${p.cardPosition ?? 'center'}`} />
             </a>
             <div class="p-2 sm:p-4 lg:p-6">
               <span class="tag">{p.stage}</span>

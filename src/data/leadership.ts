@@ -14,9 +14,9 @@ export const leaders: Leader[] = [
   { id: 'ceo', name: 'Mrs. Shobha Anand', role: 'Chief Executive Officer', photo: shobha },
   { id: 'director-anisha', name: 'Ms. Anisha Anand', role: 'Director', photo: anisha },
   { id: 'director-priyanka', name: 'Ms. Priyanka Anand', role: 'Director', photo: priyanka },
+  { id: 'academic-director', name: 'Mrs. Azra Nayeem', role: 'Academic Director', photo: azra },
   { id: 'principal-girls', name: 'Mrs. Farida Samman', role: 'Principal, Girls Section', photo: farida },
   { id: 'principal-boys', name: 'Mr. Mubarak H.K. Bubshait', role: 'Principal, Boys Section', photo: mubarak },
-  { id: 'academic-director', name: 'Mrs. Azra Nayeem', role: 'Academic Director', photo: azra },
   { id: 'administration-director', name: 'Mrs. Zubeida Bahraq', role: 'Administration Director', photo: zubeida },
 ];
 
@@ -73,6 +73,20 @@ export const messages: Message[] = [
     ],
   },
   {
+    id: 'academic-director',
+    title: 'Academic Director’s Message',
+    short: 'Academic Director',
+    author: 'Mrs. Azra Nayeem',
+    greeting: 'Welcome to NWIS,',
+    body: [
+      'As the very proud Academic Director of a school with a well-respected history of providing exceptional educational outcomes and opportunities since 2002, I warmly welcome you.',
+      'NWIS creates a supportive and inclusive environment where students explore their potential and achieve their personal best in all aspects of school life. Offering a broad range of practical and academic subjects, we provide each student with a curriculum that challenges and inspires them.',
+      'We value collaborative learning, positive relationships and building capacity in our students, so they can engage with a future where problem solving, evaluating, teamwork, communication, creativity and innovation are expected skills.',
+      'Our students graduate with the skills, mindsets and qualities that equip them for success. They are intelligent, resilient, creative, disciplined, dedicated to lifelong learning, respectful and ethical: the future leaders and role models of society.',
+      'I would like to thank every member of our wider community, from field-trip hosts and guest speakers to parents, families, the Student Council and the school executive team, for their continued support. Together we will keep the strong tradition of excellent education alive at NWIS.',
+    ],
+  },
+  {
     id: 'principal-girls',
     title: 'Principal’s Message (Girls Section)',
     short: 'Principal (Girls)',
@@ -95,20 +109,6 @@ export const messages: Message[] = [
       'As Principal of New World International School, I would like to welcome you to the NWIS website. We hope it becomes a valuable resource for you, with school news and information, and helps everyone become familiar with our school, its policies and procedures.',
       'NWIS is above all a true community, where each member makes his or her own unique contribution and where all experience the joys and struggles of working and growing together. That is what makes NWIS a truly special place.',
       'If you would like to hear more about our school or arrange a visit, please get in touch. You will be more than welcome.',
-    ],
-  },
-  {
-    id: 'academic-director',
-    title: 'Academic Director’s Message',
-    short: 'Academic Director',
-    author: 'Mrs. Azra Nayeem',
-    greeting: 'Welcome to NWIS,',
-    body: [
-      'As the very proud Academic Director of a school with a well-respected history of providing exceptional educational outcomes and opportunities since 2002, I warmly welcome you.',
-      'NWIS creates a supportive and inclusive environment where students explore their potential and achieve their personal best in all aspects of school life. Offering a broad range of practical and academic subjects, we provide each student with a curriculum that challenges and inspires them.',
-      'We value collaborative learning, positive relationships and building capacity in our students, so they can engage with a future where problem solving, evaluating, teamwork, communication, creativity and innovation are expected skills.',
-      'Our students graduate with the skills, mindsets and qualities that equip them for success. They are intelligent, resilient, creative, disciplined, dedicated to lifelong learning, respectful and ethical: the future leaders and role models of society.',
-      'I would like to thank every member of our wider community, from field-trip hosts and guest speakers to parents, families, the Student Council and the school executive team, for their continued support. Together we will keep the strong tradition of excellent education alive at NWIS.',
     ],
   },
   {
